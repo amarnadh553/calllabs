@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+**/NOTEBOOKS/**
+DOC/
+Logs/*.log
+**/Logs/**
+# Jupyter Notebook checkpoints
+**/.ipynb_checkpoints/

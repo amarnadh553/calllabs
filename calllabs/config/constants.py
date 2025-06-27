@@ -20,6 +20,7 @@ API_PORT = os.getenv("API_PORT")
 
 USERS_TABLE = os.getenv("USERS_TABLE")
 USER_OTP_TABLE = os.getenv("USER_OTP_TABLE")
+TESTS_TABLE = os.getenv("TESTS_TABLE")
 
 
 
@@ -54,14 +55,22 @@ FAILED = "Failed"
 # --------------------------- Messages------------------------------------------------
 
 
-VERIFY_USER = "User signed up successfully."
-VERIFY_USER_FAILED = "Signup failed. User may already exist or input is invalid."
+# VERIFY_USER = "User signed up successfully."
+# VERIFY_USER_FAILED = "Signup failed. User may already exist or input is invalid."
 
-UNABLE_SEND_OTP = "Unable to Send OTP"
-SEND_OTP = "OTP sent successfully"
+# UNABLE_SEND_OTP = "Unable to Send OTP"
+# SEND_OTP = "OTP sent successfully"
 
-OTP_VERIFIED = "OTP verified successfully."
-OTP_VERIFICATION_FAILED= "OTP verification failed"
+# OTP_VERIFIED = "OTP verified successfully."
+# OTP_VERIFICATION_FAILED= "OTP verification failed"
 
-RESEND_OTP_FAILED = "Resend OTP failed. User may not exist or input is invalid."
-RESEND_OTP = "Resend OTP successfully."
+# RESEND_OTP_FAILED = "Resend OTP failed. User may not exist or input is invalid."
+# RESEND_OTP = "Resend OTP successfully."
+
+
+# TEST_NOT_FOUND = "Test not found in the system."
+# TEST_CREATED = "Test has been successfully created."
+# TEST_UPDATED = "Test details have been successfully updated."
+# TEST_DELETED = "Test has been successfully deleted."
+# TEST_FETCHED = "Test details retrieved successfully."
+# FAILED_GET_TESTS = "Unable to retrieve tests at the moment. Please try again later."

@@ -1,0 +1,36 @@
+[
+    {
+        "username": "amarnadh",
+        "first_name": "amarnadh",
+        "last_name": "tirumalasetti",
+        "email": "amarnadh553@gmail.com",
+        "phone_number": 7032534399,
+        "password": "amarnadh@123",
+        "confirm_password": "amarnadh@123"
+    },
+    {
+        "email": "amarnadh553@gmail.com"
+    },
+    {
+        "email": "amarnadh553@gmail.com",
+        "otp": "000000"
+    },
+    {
+        "test_name": "Vitamin D",
+        "test_code": "VD25",
+        "test_type": "Blood",
+        "test_alias": "vitd, vitamin_d3",
+        "test_category": "Vitamins",
+        "test_description": "Vitamin D test to measure 25-hydroxyvitamin D levels",
+        "test_instructions": "No fasting needed",
+        "test_discount": 10,
+        "test_striked_price": 1000,
+        "final_price": 900,
+        "sample_type": "Blood",
+        "report_time": "24 hours",
+        "fasting_required": false,
+        "gender_applicability": "All",
+        "age_restriction": "Above 5 years",
+        "is_active": true
+    }
+]

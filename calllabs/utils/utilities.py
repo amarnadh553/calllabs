@@ -19,7 +19,7 @@ def send_otp_email(to_email: str, otp: str, db: Session) -> bool:
     """
     Sends an OTP email to the specified recipient using styled HTML content and personalized greeting.
     """
-    from calllabs.auth.db_models import User
+    from calllabs.models.schemas.auth import User
     user = db.query(User).filter(User.email == to_email).first()
     first_name = user.first_name if user else ""
     last_name = user.last_name if user else ""

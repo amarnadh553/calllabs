@@ -1,5 +1,5 @@
 from calllabs.utils.sql_runner import execute_sql_tables
-from calllabs.config.constants import SCHEMA, USERS_TABLE, USER_OTP_TABLE
+from calllabs.config.constants import SCHEMA, USERS_TABLE, USER_OTP_TABLE, TESTS_TABLE
 import os
 
 sql_params = [
@@ -13,6 +13,11 @@ sql_params = [
         "SCHEMA": SCHEMA,
         "TABLE_NAME": USER_OTP_TABLE,
         "FOREIGN_KEY_TABLE": USERS_TABLE
+    },
+    {
+        "file_name": "create_tests_table.sql",
+        "SCHEMA": SCHEMA,
+        "TABLE_NAME": TESTS_TABLE
     }
 ]
 

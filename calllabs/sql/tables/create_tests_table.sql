@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS {SCHEMA}.{TABLE_NAME} (
+    test_uid VARCHAR PRIMARY KEY,
+    test_name VARCHAR NOT NULL,
+    test_code VARCHAR,
+    test_type VARCHAR,
+    test_category VARCHAR,
+    test_alias TEXT,
+    test_description VARCHAR(1000),
+    test_instructions VARCHAR(500),
+    sample_type VARCHAR,
+    report_time VARCHAR,
+    fasting_required BOOLEAN DEFAULT FALSE,
+    gender_applicability VARCHAR,
+    age_restriction VARCHAR, 
+    test_striked_price NUMERIC,
+    test_discount NUMERIC,
+    final_price NUMERIC,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_by VARCHAR
+);

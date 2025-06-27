@@ -1,13 +1,23 @@
-from fastapi import Header
-from fastapi import HTTPException
+from fastapi import Request
+from typing import Annotated
+from datetime import timedelta
 from sqlalchemy.orm import Session
-from fastapi import APIRouter,Depends
+from calllabs.auth.db_models import Token
 from calllabs.utils.database import get_db
-from calllabs.models.auth.auth_models import UserSignUp, EmailRequest, EmailOTPVerifyRequest
+from fastapi import APIRouter,Depends, HTTPException
+from calllabs.auth.data import fake_users_db, refresh_tokens
+from fastapi.security import OAuth2PasswordRequestForm, HTTPBearer
 from calllabs.services.auth.token_service import AuthService, UserService
+from calllabs.models.auth.auth_models import UserSignUp, EmailRequest, EmailOTPVerifyRequest
+from calllabs.auth import create_token, authenticate_user, RoleChecker, validate_refresh_token
 
-
+security = HTTPBearer()
 router = APIRouter(prefix = "/authenticate",tags=["Authentication"])
+
+
+ACCESS_TOKEN_EXPIRE_MINUTES = 10
+REFRESH_TOKEN_EXPIRE_MINUTES = 120
+
 
 @router.post("/signup")
 async def signup(user: UserSignUp, db: Session = Depends(get_db)):
@@ -28,3 +38,29 @@ async def send_otp_to_email(request: EmailRequest, db: Session = Depends(get_db)
 async def login_with_otp(request: EmailOTPVerifyRequest, db: Session = Depends(get_db)):
     service = AuthService(db)
     return await service.login_with_email_otp(request)
+
+
+@router.post("/token")
+async def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()]) -> Token:
+    user = authenticate_user(fake_users_db, form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(status_code=400, detail="Incorrect username or password")
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    refresh_token_expires = timedelta(minutes=REFRESH_TOKEN_EXPIRE_MINUTES)
+    access_token = create_token(data={"sub": user.username, "role": user.role}, expires_delta=access_token_expires)
+    refresh_token = create_token(data={"sub": user.username, "role": user.role}, expires_delta=refresh_token_expires)
+    refresh_tokens.append(refresh_token)
+    return Token(access_token=access_token, refresh_token=refresh_token)
+
+
+@router.post("/refresh")
+async def refresh_access_token(request: Request,token: str = Depends(security)):
+    user, old_refresh_token = await validate_refresh_token(token.credentials)
+    access_token = create_token({"sub": user.username, "role": user.role}, timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
+    new_refresh_token = create_token({"sub": user.username, "role": user.role},timedelta(minutes=REFRESH_TOKEN_EXPIRE_MINUTES))
+    refresh_tokens.remove(old_refresh_token)
+    refresh_tokens.append(new_refresh_token)
+    return Token(access_token=access_token, refresh_token=new_refresh_token)
+
+
+

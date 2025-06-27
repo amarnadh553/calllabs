@@ -7,7 +7,8 @@ class UserSignUp(BaseModel):
     email: str
     phone_number:int
     password: str
-    confirm_password: str 
+    confirm_password: str
+    is_disabled:bool=False
 
 class UserSignIn(BaseModel):
     username: str

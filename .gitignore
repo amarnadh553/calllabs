@@ -21,3 +21,4 @@ Logs/*.log
 *.ipynb
 *.log
 *.lock
+*.env

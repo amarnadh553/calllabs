@@ -1,7 +1,7 @@
 from calllabs.config.base import Base
 from calllabs.utils.utilities import get_uuid
 from calllabs.config.constants import SCHEMA, USER_OTP_TABLE, USERS_TABLE
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, func
+from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Boolean, func
 
 
 
@@ -19,6 +19,7 @@ class User(Base):
     phone_number = Column(Integer, unique=True, index=True)
     hashed_password = Column(String)
     role = Column(String, default="patient")
+    is_disabled = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 

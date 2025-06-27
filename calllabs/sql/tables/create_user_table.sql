@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS {SCHEMA}.{TABLE_NAME}
     phone_number bigint,
     hashed_password character varying COLLATE pg_catalog."default" NOT NULL,
     role character varying COLLATE pg_catalog."default",
+    is_disabled boolean DEFAULT FALSE,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     updated_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT users_pkey PRIMARY KEY (uid),

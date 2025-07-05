@@ -110,13 +110,6 @@ class AuthService:
         self.db.delete(otp_entry)
         self.db.commit()
 
-        payload = {"email": user.email, "uid": user.uid, "role": user.role}
-        access_token = TokenService.create_access_token(payload)
-        refresh_token = TokenService.create_refresh_token(payload)
+        # payload = {"email": user.email, "uid": user.uid, "role": user.role}
 
-        return {
-            "email": user.email,
-            "access_token": access_token,
-            "refresh_token": refresh_token,
-            "token_type": "bearer"
-        }
+        return {"email": user.email}

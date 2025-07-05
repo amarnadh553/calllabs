@@ -54,8 +54,8 @@ async def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm,
 
 
 @router.post("/refresh")
-async def refresh_access_token(request: Request,token: str = Depends(security)):
-    user, old_refresh_token = await validate_refresh_token(token.credentials)
+async def refresh_access_token(request: Request,token: str):
+    user, old_refresh_token = await validate_refresh_token(token)
     access_token = create_token({"sub": user.username, "role": user.role}, timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
     new_refresh_token = create_token({"sub": user.username, "role": user.role},timedelta(minutes=REFRESH_TOKEN_EXPIRE_MINUTES))
     refresh_tokens.remove(old_refresh_token)

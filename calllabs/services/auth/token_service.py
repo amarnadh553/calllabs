@@ -93,23 +93,28 @@ class TokenService:
 
 
 class AuthService:
-    def __init__(self, db: Session):
+    def __init__(self, db):
         self.db = db
 
-    @generic_output_formatter(failed_message=TestMessages.LOGIN_FAILED, message=TestMessages.LOGIN_SUCCESS)
-    async def login_with_email_otp(self, request: EmailOTPVerifyRequest):
+    @generic_output_formatter(
+        failed_message=TestMessages.LOGIN_FAILED,
+        message=TestMessages.LOGIN_SUCCESS
+    )
+    async def login_with_email_otp(self, request):
         user = self.db.query(User).filter(User.email == request.email).first()
         if not user:
             raise AuthExceptions.email_not_registered_exception
 
-        otp_entry = self.db.query(UserOTP).filter(UserOTP.user_uid == user.uid).first()
+        otp_entry = (
+            self.db.query(UserOTP)
+            .filter(UserOTP.user_uid == user.uid)
+            .first()
+        )
         if not otp_entry or otp_entry.otp != request.otp:
             raise AuthExceptions.otp_verification_failed_exception
 
-        # Optional: delete OTP after successful login
+        # Optional: delete OTP after login
         self.db.delete(otp_entry)
         self.db.commit()
 
-        # payload = {"email": user.email, "uid": user.uid, "role": user.role}
-
-        return {"email": user.email}
+        return user

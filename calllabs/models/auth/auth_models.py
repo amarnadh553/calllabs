@@ -1,5 +1,8 @@
 from pydantic import EmailStr, BaseModel
 
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning, module="pydantic")
+
 class UserSignUp(BaseModel):
     username: str
     first_name: str

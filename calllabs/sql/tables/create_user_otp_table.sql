@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS {SCHEMA}.{TABLE_NAME}
 (
-    user_uid character varying COLLATE pg_catalog."default" NOT NULL,
+    user_uid INTEGER NOT NULL,
     otp character varying COLLATE pg_catalog."default" NOT NULL,
     created_at timestamp without time zone DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT user_otp_pkey PRIMARY KEY (user_uid),

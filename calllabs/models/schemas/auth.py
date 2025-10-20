@@ -11,7 +11,7 @@ class User(Base):
     __tablename__ = USERS_TABLE
     __table_args__ = {"schema": SCHEMA}
     
-    uid = Column(String, primary_key=True, default=get_uuid)   
+    uid = Column(Integer, primary_key=True, autoincrement=True)   
     username = Column(String, unique=True, index=True)
     first_name = Column(String, index=True)
     last_name = Column(String, index=True)

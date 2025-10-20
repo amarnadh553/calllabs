@@ -1,5 +1,5 @@
 CREATE TABLE IF NOT EXISTS {SCHEMA}.{TABLE_NAME} (
-    test_uid VARCHAR PRIMARY KEY,
+    test_uid SERIAL PRIMARY KEY,
     test_name VARCHAR NOT NULL,
     test_code VARCHAR,
     test_type VARCHAR,

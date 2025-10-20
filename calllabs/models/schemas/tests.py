@@ -58,7 +58,7 @@ class TestUpdate(BaseModel):
 # Response Schema
 # --------------------------
 class TestResponse(BaseModel):
-    test_uid: str
+    test_uid: int
     test_name: str
     test_code: Optional[str]
     test_type: Optional[str]

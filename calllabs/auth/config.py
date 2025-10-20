@@ -1,5 +1,6 @@
 from enum import Enum
 
-class UserRoles(Enum):
-    admin="admin"
-    patient="patient"
+class UserRoles(str, Enum):
+    superadmin = "superadmin"
+    admin = "admin"
+    patient = "patient"

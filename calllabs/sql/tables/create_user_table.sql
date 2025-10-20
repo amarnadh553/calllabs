@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS {SCHEMA}.{TABLE_NAME}
 (
-    uid character varying COLLATE pg_catalog."default" NOT NULL,
+    uid SERIAL,
     username character varying COLLATE pg_catalog."default" NOT NULL,
     first_name character varying COLLATE pg_catalog."default",
     last_name character varying COLLATE pg_catalog."default",

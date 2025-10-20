@@ -10,6 +10,8 @@ from fastapi import Header
 from sqlalchemy.orm import Session
 from calllabs.models.schemas.auth import User
 from calllabs.utils.database import get_db
+from calllabs.auth.permissions import ROLE_RESPONSIBILITIES
+from calllabs.auth.config import UserRoles
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/calllabs/authenticate/token")
@@ -64,15 +66,35 @@ async def get_current_active_user(current_user: Annotated[UserAuth, Depends(get_
         raise HTTPException(status_code=400, detail="Inactive user")
     return current_user
 
+
+
 class RoleChecker:
+    def __init__(self, allowed_roles=None, required_permission=None):
+        self.allowed_roles = allowed_roles or []
+        self.required_permission = required_permission
 
-    def __init__(self, allowed_roles):
-        self.allowed_roles = allowed_roles
-
-    def __call__(self, user: Annotated[UserAuth, Depends(get_current_active_user)]):
-        if user.role in self.allowed_roles:
+    def __call__(self, user: UserAuth = Depends(get_current_active_user)):
+        # 🚨 If user is superadmin, always allow
+        if user.role == UserRoles.superadmin.value:
             return True
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="You don't have enough permissions")
+
+        # 1️⃣ Check allowed roles
+        if self.allowed_roles and user.role not in self.allowed_roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail=f"Role '{user.role}' not authorized for this action."
+            )
+
+        # 2️⃣ Check specific permission if required
+        if self.required_permission:
+            role_perms = ROLE_RESPONSIBILITIES.get(user.role, {})
+            if not role_perms.get(self.required_permission, False):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Permission '{self.required_permission}' denied for role: {user.role}"
+                )
+
+        return True
 
 async def validate_refresh_token(token: str, db: Session) -> tuple[User, str]:
     try:

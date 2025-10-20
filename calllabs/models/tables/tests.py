@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Float, Text, Boolean, TIMESTAMP
+from sqlalchemy import Column, String, Float, Text, Boolean, TIMESTAMP, Integer
 from sqlalchemy.sql import func
 from calllabs.utils.database import Base
 from calllabs.config.constants import SCHEMA, TESTS_TABLE
@@ -8,7 +8,7 @@ class Test(Base):
     __tablename__ = TESTS_TABLE
     __table_args__ = {"schema": SCHEMA}
 
-    test_uid = Column(String, primary_key=True)
+    test_uid = Column(Integer, primary_key=True, autoincrement=True)
     test_name = Column(String, nullable=False)
     test_code = Column(String)
     test_type = Column(String)

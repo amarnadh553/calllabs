@@ -14,8 +14,8 @@ security = HTTPBearer()
 router = APIRouter(prefix = "/authenticate",tags=["Authentication"])
 
 
-ACCESS_TOKEN_EXPIRE_MINUTES = 10
-REFRESH_TOKEN_EXPIRE_MINUTES = 120
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
+REFRESH_TOKEN_EXPIRE_MINUTES = 1440
 
 
 @router.post("/signup")

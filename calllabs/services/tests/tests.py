@@ -5,6 +5,7 @@ from calllabs.utils.utilities import get_uuid
 from calllabs.utils import generic_output_formatter
 from calllabs.utils.messages.test_messages import TestMessages
 from calllabs.models.schemas.tests import TestCreate, TestUpdate, TestResponse, PaginatedResponse
+from fastapi import HTTPException
 
 
 class TestService:
@@ -22,22 +23,32 @@ class TestService:
 
     @generic_output_formatter(failed_message="Failed to create test", message=TestMessages.TEST_CREATED)
     async def create_test(self, request: TestCreate):
-        new_test = Test(test_uid=get_uuid(),**request.dict())
+        # Check if test exists with the same code AND name
+        existing_test = (self.db.query(Test).filter((Test.test_code == request.test_code) | (Test.test_name == request.test_name)).first())
+
+        if existing_test:
+            conflict_field = ("code" if existing_test.test_code == request.test_code else "name")
+            conflict_value = (existing_test.test_code if conflict_field == "code" else existing_test.test_name)
+            raise HTTPException(status_code=409, detail=f"Test already exists with {conflict_field}: '{conflict_value}'.")
+
+        # Create new test
+        new_test = Test(**request.dict())
         self.db.add(new_test)
         self.db.commit()
         self.db.refresh(new_test)
+
         return TestResponse.model_validate(new_test)
 
     @generic_output_formatter(failed_message=TestMessages.TEST_NOT_FOUND, message=TestMessages.TEST_FETCHED)
-    async def get_test_by_uid(self, test_uid: str):
-        test = self.db.query(Test).filter(Test.test_uid == test_uid).first()
+    async def get_test_by_code(self, test_code: str):
+        test = self.db.query(Test).filter(Test.test_code == test_code).first()
         if not test:
             raise Exception(TestMessages.TEST_NOT_FOUND)
         return TestResponse.model_validate(test)
 
     @generic_output_formatter(failed_message="Failed to update test", message=TestMessages.TEST_UPDATED)
-    async def update_test(self, test_uid: str, request: TestUpdate):
-        test = self.db.query(Test).filter(Test.test_uid == test_uid).first()
+    async def update_test_by_code(self, test_code: str, request: TestUpdate):
+        test = self.db.query(Test).filter(Test.test_code == test_code).first()
         if not test:
             raise Exception(TestMessages.TEST_NOT_FOUND)
         for field, value in request.dict(exclude_unset=True).items():
@@ -47,8 +58,8 @@ class TestService:
         return TestResponse.model_validate(test)
 
     @generic_output_formatter(failed_message="Failed to delete test", message=TestMessages.TEST_DELETED)
-    async def delete_test(self, test_uid: str):
-        test = self.db.query(Test).filter(Test.test_uid == test_uid).first()
+    async def delete_test_by_code(self, test_code: str):
+        test = self.db.query(Test).filter(Test.test_code == test_code).first()
         if not test:
             raise Exception(TestMessages.TEST_NOT_FOUND)
         self.db.delete(test)

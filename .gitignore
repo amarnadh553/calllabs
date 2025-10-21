@@ -8,7 +8,7 @@ wheels/
 
 # Virtual environments
 .venv/
-
+R_AND_D/
 **/NOTEBOOKS/**
 **/R_AND_D/**
 DOC/

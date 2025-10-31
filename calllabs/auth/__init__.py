@@ -3,7 +3,7 @@ from passlib.context import CryptContext
 from calllabs.auth.db_models import UserAuth
 from jose import JWTError, jwt
 from datetime import datetime, timedelta, timezone
-from calllabs.auth.data import refresh_tokens
+# from calllabs.auth.data import refresh_tokens
 from typing import Annotated
 from fastapi import Depends, HTTPException, status
 from fastapi import Header

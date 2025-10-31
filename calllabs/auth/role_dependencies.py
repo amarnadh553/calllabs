@@ -9,10 +9,10 @@ ADMIN_PRIVILEGED = [Depends(RoleChecker(allowed_roles=[UserRoles.admin.value,
 
 # Patients (view only)
 PATIENT_PRIVILEGED = [Depends(RoleChecker(allowed_roles=[UserRoles.patient.value],
-                                          required_permission="can_view_package"
+                                          required_permission="can_view_category"
                                           ))]
 
 ADMIN_PATIENT_PRIVILEGED = [Depends(RoleChecker(allowed_roles=[UserRoles.admin.value,
                                                                UserRoles.patient.value],
-                                          required_permission="can_view_package"
+                                          required_permission="can_view_category"
                                           ))]

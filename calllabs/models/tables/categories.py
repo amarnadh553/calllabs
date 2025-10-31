@@ -1,22 +1,22 @@
 from sqlalchemy import Column, String, Float, Text, Boolean, TIMESTAMP, Integer
 from sqlalchemy.sql import func
 from calllabs.utils.database import Base
-from calllabs.config.constants import SCHEMA, PACKAGES_TABLE
+from calllabs.config.constants import SCHEMA, CATEGORIES_TABLE
 from typing import List
 
-class Package(Base):
-    __tablename__ = PACKAGES_TABLE
+class Categories(Base):
+    __tablename__ = CATEGORIES_TABLE
     __table_args__ = {"schema": SCHEMA}
 
-    package_uid = Column(Integer, primary_key=True, autoincrement=True)
-    package_name = Column(String, nullable=False)
-    package_code = Column(String)
-    package_type = Column(String)
-    package_alias = Column(String)
-    package_description = Column(Text)
-    package_instructions = Column(Text)
-    package_discount = Column(Float, default=0.0)
-    package_striked_price = Column(Float, nullable=False)
+    category_uid = Column(Integer, primary_key=True, autoincrement=True)
+    category_name = Column(String, nullable=False)
+    category_code = Column(String)
+    category_type = Column(String)
+    category_alias = Column(String)
+    category_description = Column(Text)
+    category_instructions = Column(Text)
+    category_discount = Column(Float, default=0.0)
+    category_striked_price = Column(Float, nullable=False)
     final_price = Column(Float, nullable=False)
     sample_type = Column(String)
     report_time = Column(String)

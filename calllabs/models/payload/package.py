@@ -3,9 +3,9 @@ from pydantic import BaseModel, HttpUrl
 
 
 class PackageDetails(BaseModel):
-    package_id: str
-    package_name: str
-    package_description: str
+    category_id: str
+    category_name: str
+    category_description: str
     code: str
     alias_name: Optional[str] = None
     type: str

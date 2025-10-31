@@ -5,15 +5,15 @@ from calllabs.models.schemas.tests import TestResponse
 
 T = TypeVar("T")
 
-class PackageBase(BaseModel):
-    package_name: str
-    package_code: Optional[str] = None
-    package_type: Optional[str] = None
-    package_alias: Optional[str] = None
-    package_description: Optional[str] = None
-    package_instructions: Optional[str] = None
-    package_discount: Optional[float] = 0.0
-    package_striked_price: float
+class CategoryBase(BaseModel):
+    category_name: str
+    category_code: Optional[str] = None
+    category_type: Optional[str] = None
+    category_alias: Optional[str] = None
+    category_description: Optional[str] = None
+    category_instructions: Optional[str] = None
+    category_discount: Optional[float] = 0.0
+    category_striked_price: float
     final_price: float
     sample_type: Optional[str] = None
     report_time: Optional[str] = None
@@ -24,19 +24,19 @@ class PackageBase(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class PackageCreate(PackageBase):
+class CategoriesCreate(CategoryBase):
     pass
 
 
-class PackageUpdate(BaseModel):
-    package_name: Optional[str] = None
-    package_code: Optional[str] = None
-    package_type: Optional[str] = None
-    package_alias: Optional[str] = None
-    package_description: Optional[str] = None
-    package_instructions: Optional[str] = None
-    package_discount: Optional[float] = None
-    package_striked_price: Optional[float] = None
+class CategoriesUpdate(BaseModel):
+    category_name: Optional[str] = None
+    category_code: Optional[str] = None
+    category_type: Optional[str] = None
+    category_alias: Optional[str] = None
+    category_description: Optional[str] = None
+    category_instructions: Optional[str] = None
+    category_discount: Optional[float] = None
+    category_striked_price: Optional[float] = None
     final_price: Optional[float] = None
     sample_type: Optional[str] = None
     report_time: Optional[str] = None
@@ -47,8 +47,8 @@ class PackageUpdate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class PackageResponse(PackageBase):
-    package_uid: int
+class CategoriesResponse(CategoryBase):
+    category_uid: int
     created_at: datetime
     updated_at: datetime
     created_by: Optional[str]
@@ -66,21 +66,21 @@ class PaginatedResponse(Generic[T]):
 
     model_config = ConfigDict(from_attributes=True)
 
-class PackagePaginatedResponse(BaseModel):
+class CategoriesPaginatedResponse(BaseModel):
     total: int
     page: int
     limit: int
-    data: List[PackageResponse]
+    data: List[CategoriesResponse]
 
-class PackageUpdate(BaseModel):
-    package_name: Optional[str] = None
-    package_code: Optional[str] = None
-    package_type: Optional[str] = None
-    package_alias: Optional[str] = None
-    package_description: Optional[str] = None
-    package_instructions: Optional[str] = None
-    package_discount: Optional[float] = None
-    package_striked_price: Optional[float] = None
+class CategoriesUpdate(BaseModel):
+    category_name: Optional[str] = None
+    category_code: Optional[str] = None
+    category_type: Optional[str] = None
+    category_alias: Optional[str] = None
+    category_description: Optional[str] = None
+    category_instructions: Optional[str] = None
+    category_discount: Optional[float] = None
+    category_striked_price: Optional[float] = None
     final_price: Optional[float] = None
     sample_type: Optional[str] = None
     report_time: Optional[str] = None

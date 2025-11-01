@@ -44,3 +44,9 @@ class NotFoundException(APIBaseException):
     Raised when a requested resource is not found.
     """
     status_code = status.HTTP_404_NOT_FOUND
+
+class ConflictException(APIBaseException):
+    """
+    Raised when a resource conflict occurs (e.g., duplicate entry).
+    """
+    status_code = status.HTTP_409_CONFLICT

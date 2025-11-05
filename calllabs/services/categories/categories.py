@@ -1,143 +1,87 @@
-from fastapi import HTTPException
+from sqlalchemy import text
 from sqlalchemy.orm import Session
-from calllabs.models.tables.categories import Categories
+from fastapi import HTTPException
 from calllabs.models.schemas.categories import CategoriesCreate, CategoriesUpdate, CategoriesResponse, CategoriesPaginatedResponse
 from calllabs.utils import generic_output_formatter
 from calllabs.utils.messages.categories_messages import CategoryMessages
-from calllabs.models.tables.tests import Test
+from calllabs.sql.config.queries import CATEGORIES_QUERIES, TEST_QUERIES
+from calllabs.exceptions import ConflictException, NotFoundException
 from calllabs.models.schemas.tests import TestResponse
-from calllabs.exceptions import NotFoundException
+from calllabs.auth.config import UserRoles
+from datetime import datetime
 
 class CategoryService:
     def __init__(self, db: Session):
         self.db = db
 
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_CREATE_CATEGORY, message=CategoryMessages.CATEGORY_CREATED)
-    async def create_category(self, request: CategoriesCreate):
+    async def create_category(self, request: CategoriesCreate, current_user):
+        exists = self.db.execute(text(CATEGORIES_QUERIES.get("check_existing")), {"category_code": request.category_code, "category_name": request.category_name}).fetchone()
+        if exists:
+            conflict_field = "code" if exists.category_code == request.category_code else "name"
+            conflict_value = exists.category_code if conflict_field == "code" else exists.category_name
+            raise ConflictException(f"Category already exists with {conflict_field}: '{conflict_value}'.")
 
-        existing_ctg = self.db.query(Categories).filter(Categories.category_code == request.category_code).first()
-        child_tests_from_request = request.child_tests or []
-        child_tests_str = ",".join(child_tests_from_request)
-
-        # If category exists, update it
-        if existing_ctg:
-            for field, value in request.dict(exclude_unset=True).items():
-                if field == "child_tests":
-                    setattr(existing_ctg, "child_tests", child_tests_str)
-                else:
-                    setattr(existing_ctg, field, value)
-
-            self.db.commit()
-            self.db.refresh(existing_ctg)
-            ctg = existing_ctg
-        else:
-            # Create a new category
-            new_ctg = Categories(**request.dict(exclude={"child_tests"}),child_tests=child_tests_str)
-            self.db.add(new_ctg)
-            self.db.commit()
-            self.db.refresh(new_ctg)
-            ctg = new_ctg
-
-        # Fetch child tests using test_code
-        child_test_codes = ctg.child_tests.split(",") if ctg.child_tests else []
-        tests = self.db.query(Test).filter(Test.test_code.in_(child_test_codes)).all()
-        child_tests_objects = [TestResponse.model_validate(t) for t in tests]
-
-        # Calculate totals
-        addition_of_all_striked_prices = sum(t.test_striked_price for t in tests if t.test_striked_price)
-        addition_of_all_final_price = sum(t.final_price for t in tests if t.final_price)
-
-        ctg_dict = {**ctg.__dict__,"child_tests": child_tests_objects,"addition_of_all_striked_prices": addition_of_all_striked_prices,"addition_of_all_final_price": addition_of_all_final_price}
-        return CategoriesResponse.model_validate(ctg_dict)
+        created_by = getattr(current_user, "username", "system") or "system"
+        updated_by = created_by
+        data = request.dict(exclude_unset=True)
+        data.update({"child_tests": ",".join(request.child_tests or []), "created_by": created_by,"updated_by": updated_by})
+        result = self.db.execute(text(CATEGORIES_QUERIES["create_category"]), data).fetchone()
+        self.db.commit()
+        return dict(result._mapping)
 
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_FETCH_CATEGORIES, message=CategoryMessages.ALL_CATEGORIES_FETCHED)
     async def get_categories(self, page: int = 1, limit: int = 10):
-
         offset = (page - 1) * limit
-        query = self.db.query(Categories).order_by(Categories.created_at.desc())
-        total = query.count()
+        total = self.db.execute(text(CATEGORIES_QUERIES["count_categories"])).scalar()
+        rows = self.db.execute(text(CATEGORIES_QUERIES["get_all_categories"]),{"limit": limit, "offset": offset}).fetchall()
+        categories = [dict(row._mapping) for row in rows]
+        all_tests = self.db.execute(text(TEST_QUERIES["get_tests"]), {"limit": 999999, "offset": 0}).fetchall()
+        all_tests = [dict(row._mapping) for row in all_tests]
+        for category in categories:
+            child_tests_codes = category.get("child_tests", "").split(",") if category.get("child_tests") else []
+            if child_tests_codes:
+                category_tests = [t for t in all_tests if t["test_code"] in child_tests_codes]
+                category["child_tests"] = category_tests
+                category["addition_of_all_striked_prices"] = sum(t["test_striked_price"] for t in category_tests)
+                category["addition_of_all_final_price"] = sum(t["final_price"] for t in category_tests)
+            else:
+                category["child_tests"] = []
+                category["addition_of_all_striked_prices"] = 0
+                category["addition_of_all_final_price"] = 0
+        return CategoriesPaginatedResponse(total=total, page=page, limit=limit, data=categories)
 
-        categories = query.offset(offset).limit(limit).all()
-        categories_data = []
-
-        for ctg in categories:
-            category_dict = ctg.__dict__.copy()
-
-            # Convert child_tests to list of TestResponse using test codes
-            child_test_codes = ctg.child_tests.split(",") if ctg.child_tests else []
-            child_tests_objects = []
-            addition_of_all_striked_prices = 0
-            addition_of_all_final_price = 0
-
-            if child_test_codes:
-                tests = self.db.query(Test).filter(Test.test_code.in_(child_test_codes)).all()
-                child_tests_objects = [TestResponse.model_validate(t) for t in tests]
-
-                # Calculate totals
-                addition_of_all_striked_prices = sum(t.test_striked_price for t in tests if t.test_striked_price)
-                addition_of_all_final_price = sum(t.final_price for t in tests if t.final_price)
-
-            category_dict["child_tests"] = child_tests_objects
-            category_dict["addition_of_all_striked_prices"] = addition_of_all_striked_prices
-            category_dict["addition_of_all_final_price"] = addition_of_all_final_price
-            categories_data.append(CategoriesResponse.model_validate(category_dict))
-
-        return CategoriesPaginatedResponse(total=total,page=page,limit=limit,data=categories_data)
-    
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_FETCH_CATEGORY, message=CategoryMessages.CATEGORY_FETCHED)
     async def get_category_by_category_code(self, category_code: str):
-
-        ctg = self.db.query(Categories).filter(Categories.category_code == category_code).first()
-        if not ctg:
-            raise NotFoundException(f"{CategoryMessages.CATEGORY_NOT_FOUND} with {category_code}")
-
-        # Get child tests as full objects using test_code
-        child_test_codes = ctg.child_tests.split(",") if ctg.child_tests else []
-        tests = self.db.query(Test).filter(Test.test_code.in_(child_test_codes)).all()
-        child_tests_objects = [TestResponse.model_validate(t) for t in tests]
-
-        # Calculate totals
-        addition_of_all_striked_prices = sum(t.test_striked_price for t in tests if t.test_striked_price)
-        addition_of_all_final_price = sum(t.final_price for t in tests if t.final_price)
-
-        ctg_dict = {**ctg.__dict__,"child_tests": child_tests_objects,"addition_of_all_striked_prices": addition_of_all_striked_prices,"addition_of_all_final_price": addition_of_all_final_price}
-        return CategoriesResponse.model_validate(ctg_dict)
+        result = self.db.execute(text(CATEGORIES_QUERIES.get("get_category_by_code")),{"category_code": category_code}).fetchone()
+        if not result:
+            raise NotFoundException(CategoryMessages.CATEGORY_NOT_FOUND)
+        category = dict(result._mapping)
+        child_tests_codes = category.get("child_tests", "").split(",") if category.get("child_tests") else []
+        if child_tests_codes:
+            tests = self.db.execute(text(TEST_QUERIES["get_tests"]), {"limit": 9999999, "offset": 0}).fetchall()
+            all_tests = [dict(row._mapping) for row in tests]
+            category["child_tests"] = [t for t in all_tests if t["test_code"] in child_tests_codes]
+        return category
 
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_UPDATE_CATEGORY, message=CategoryMessages.CATEGORY_UPDATED)
-    async def update_category_by_category_code(self, category_code: str, request: CategoriesUpdate):
-
-        ctg = self.db.query(Categories).filter(Categories.category_code == category_code).first()
-        if not ctg:
+    async def update_category_by_category_code(self, category_code: str, request: CategoriesUpdate, current_user):
+        username = current_user.username
+        role = current_user.role
+        updated_by = username if role in [UserRoles.admin.value, UserRoles.superadmin.value] else f"patient_{username}"
+        data = request.dict(exclude_unset=True)
+        data["child_tests"] = ",".join(request.child_tests) if request.child_tests else None
+        data.update({"category_code": category_code, "updated_by": updated_by})
+        result = self.db.execute(text(CATEGORIES_QUERIES["update_category_by_code"]), data).fetchone()
+        if not result:
             raise NotFoundException(CategoryMessages.CATEGORY_NOT_FOUND)
-
-        # Update all fields that are not None
-        for field, value in request.dict(exclude_unset=True).items():
-            if field == "child_tests":
-                setattr(ctg, field, ",".join(value) if value else "")
-            else:
-                setattr(ctg, field, value)
-
         self.db.commit()
-        self.db.refresh(ctg)
+        return dict(result._mapping)
 
-        # Prepare response with child_tests as list using test_code
-        child_test_codes = ctg.child_tests.split(",") if ctg.child_tests else []
-        tests = self.db.query(Test).filter(Test.test_code.in_(child_test_codes)).all()
-        child_tests_objects = [TestResponse.model_validate(t) for t in tests]
-
-        # Calculate totals
-        addition_of_all_striked_prices = sum(t.test_striked_price for t in tests if t.test_striked_price)
-        addition_of_all_final_price = sum(t.final_price for t in tests if t.final_price)
-
-        ctg_dict = {**ctg.__dict__,"child_tests": child_tests_objects,"addition_of_all_striked_prices": addition_of_all_striked_prices,"addition_of_all_final_price": addition_of_all_final_price}
-        return CategoriesResponse.model_validate(ctg_dict)
-    
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_DELETE_CATEGORY, message=CategoryMessages.CATEGORY_DELETED)
     async def delete_category_by_category_code(self, category_code: str):
-
-        ctg = self.db.query(Categories).filter(Categories.category_code == category_code).first()
-        if not ctg:
+        result = self.db.execute(text(CATEGORIES_QUERIES["delete_category_by_code"]), {"category_code": category_code}).fetchone()
+        if not result:
             raise NotFoundException(CategoryMessages.CATEGORY_NOT_FOUND)
-        self.db.delete(ctg)
         self.db.commit()
-        return {"category_code": category_code, "deleted": True}
+        return dict(result._mapping)

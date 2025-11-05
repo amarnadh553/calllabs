@@ -89,22 +89,5 @@ def send_otp_email(to_email: str, otp: str, db: Session) -> bool:
 
     return email().send_notification(to=to_email, subject=subject, body=body)
 
-from datetime import datetime
 
-def add_audit_fields(data: dict, action: str, username: str = "system") -> dict:
-    """
-    Adds or updates audit fields for create, update, delete actions.
-    """
-    now = datetime.utcnow()
-
-    if action == "create":
-        data["created_at"] = now
-        data["created_by"] = username
-        data["updated_at"] = now
-        data["updated_by"] = username
-    elif action in ["update", "delete"]:
-        data["updated_at"] = now
-        data["updated_by"] = username
-
-    return data
 

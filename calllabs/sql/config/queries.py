@@ -335,3 +335,65 @@ PACKAGE_QUERIES = {
 }
 
 
+
+CART_QUERIES = {
+    "insert_or_update_cart": """
+         INSERT INTO metadata.cart (
+        username,
+        test_codes,
+        category_codes,
+        package_codes,
+        created_by,
+        updated_by
+    )
+    VALUES (
+        :username,
+        COALESCE(CAST(:test_codes AS jsonb), '[]'::jsonb),
+        COALESCE(CAST(:category_codes AS jsonb), '[]'::jsonb),
+        COALESCE(CAST(:package_codes AS jsonb), '[]'::jsonb),
+        :created_by,
+        :updated_by
+    )
+    ON CONFLICT (username)
+    DO UPDATE SET
+        test_codes = (
+            SELECT jsonb_agg(DISTINCT elem)
+            FROM jsonb_array_elements(COALESCE(metadata.cart.test_codes, '[]'::jsonb) || EXCLUDED.test_codes) AS elem
+        ),
+        category_codes = (
+            SELECT jsonb_agg(DISTINCT elem)
+            FROM jsonb_array_elements(COALESCE(metadata.cart.category_codes, '[]'::jsonb) || EXCLUDED.category_codes) AS elem
+        ),
+        package_codes = (
+            SELECT jsonb_agg(DISTINCT elem)
+            FROM jsonb_array_elements(COALESCE(metadata.cart.package_codes, '[]'::jsonb) || EXCLUDED.package_codes) AS elem
+        ),
+        updated_by = EXCLUDED.updated_by,
+        updated_at = CURRENT_TIMESTAMP
+    RETURNING *;
+    """,
+
+
+    "clear_cart": """
+        DELETE FROM metadata.cart
+        WHERE username = :username;
+    """,
+    "get_cart_with_user": """
+    SELECT 
+        c.cart_uid,
+        c.username,
+        u.first_name,
+        u.last_name,
+        u.email,
+        u.phone_number,
+        c.test_codes,
+        c.category_codes,
+        c.package_codes
+    FROM metadata.cart AS c
+    JOIN metadata.users AS u 
+        ON c.username = u.username
+    WHERE c.username = :username;
+"""
+}
+
+

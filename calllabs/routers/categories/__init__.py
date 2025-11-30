@@ -6,6 +6,7 @@ from calllabs.models.schemas.categories import CategoriesCreate, CategoriesUpdat
 from calllabs.auth.role_dependencies import ADMIN_PRIVILEGED, ADMIN_PATIENT_PRIVILEGED
 from calllabs.auth.db_models import UserAuth
 from calllabs.auth import get_current_active_user
+from calllabs.utils.utilities import measure_latency
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 

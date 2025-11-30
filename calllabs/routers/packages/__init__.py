@@ -6,6 +6,8 @@ from calllabs.models.schemas.packages import PackageCreate, PackageUpdate
 from calllabs.auth.role_dependencies import ADMIN_PRIVILEGED, ADMIN_PATIENT_PRIVILEGED
 from calllabs.auth.db_models import UserAuth
 from calllabs.auth import get_current_active_user
+from calllabs.utils.utilities import measure_latency
+
 
 router = APIRouter(prefix="/packages", tags=["Packages"])
 
@@ -21,6 +23,7 @@ async def create_package(
 
 
 @router.get("/get_all_packages", dependencies=ADMIN_PATIENT_PRIVILEGED)
+@measure_latency
 async def get_packages(
     page: int = Query(1, ge=1),
     limit: int = Query(10, ge=1),

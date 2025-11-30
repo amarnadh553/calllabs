@@ -1,4 +1,8 @@
 import uuid
+import json
+import time
+from functools import wraps
+from typing import Callable, Any
 from passlib.context import CryptContext
 from calllabs.utils.mail_service import email 
 from sqlalchemy.orm import Session
@@ -90,4 +94,21 @@ def send_otp_email(to_email: str, otp: str, db: Session) -> bool:
     return email().send_notification(to=to_email, subject=subject, body=body)
 
 
+def get_json_serializable(value):
+    try:
+        return json.dumps(value)
+    except Exception as e:
+        return "[]"
 
+
+
+def measure_latency(func: Callable) -> Callable:
+    @wraps(func)
+    async def wrapper(*args: Any, **kwargs: Any) -> Any:
+        start_time = time.perf_counter()
+        result = await func(*args, **kwargs)
+        end_time = time.perf_counter()
+        latency = (end_time - start_time) * 1000  # Convert to milliseconds
+        print(f"Function '{func.__name__}' executed in {latency:.2f} ms")
+        return result
+    return wrapper

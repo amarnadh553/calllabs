@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS {SCHEMA}.{TABLE_NAME} (
+    coupon_uid SERIAL PRIMARY KEY,
+    coupon_code VARCHAR(50) NOT NULL UNIQUE,
+    coupon_title VARCHAR(255) NOT NULL,
+    coupon_description VARCHAR(1000),
+    discount_type VARCHAR(20) NOT NULL DEFAULT 'percentage',
+    discount_value NUMERIC(10, 2) NOT NULL,
+    min_order_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+    max_discount_amount NUMERIC(10, 2),
+    max_uses INTEGER,
+    max_uses_per_user INTEGER NOT NULL DEFAULT 1,
+    used_count INTEGER NOT NULL DEFAULT 0,
+    valid_from TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    valid_until TIMESTAMP,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    applicable_to VARCHAR(20) NOT NULL DEFAULT 'all',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_by VARCHAR,
+    updated_by VARCHAR
+);

@@ -7,7 +7,7 @@ from calllabs.utils.messages.categories_messages import CategoryMessages
 from calllabs.sql.config.queries import CATEGORIES_QUERIES, TEST_QUERIES
 from calllabs.exceptions import ConflictException, NotFoundException
 from calllabs.models.schemas.tests import TestResponse
-from calllabs.auth.config import UserRoles
+from calllabs.auth.models import UserRoles
 from datetime import datetime
 
 class CategoryService:

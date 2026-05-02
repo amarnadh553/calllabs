@@ -6,9 +6,10 @@ from sqlalchemy.orm import Session
 
 from calllabs.auth import get_current_active_user
 from calllabs.auth.db_models import UserAuth
-from calllabs.auth.role_dependencies import ADMIN_PRIVILEGED
+from calllabs.auth.dependencies import ADMIN_PRIVILEGED
 from calllabs.services.reports_and_dashboard import ReportService
 from calllabs.utils.database import get_db
+from calllabs.auth.dependencies import REPORTS_ALL, REPORTS_OWN
 
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
@@ -18,7 +19,7 @@ router = APIRouter(prefix="/reports", tags=["Reports"])
 # ADMIN ENDPOINTS
 # ════════════════════════════════════════════════════════
 
-@router.get("/overview", dependencies=ADMIN_PRIVILEGED)
+@router.get("/overview", dependencies=REPORTS_ALL)
 async def get_overview(
     from_date: Optional[date] = Query(None, description="Filter start date YYYY-MM-DD"),
     to_date:   Optional[date] = Query(None, description="Filter end date   YYYY-MM-DD"),
@@ -33,7 +34,7 @@ async def get_overview(
     return await service.get_overview(from_date=from_date, to_date=to_date)
 
 
-@router.get("/daily_trend", dependencies=ADMIN_PRIVILEGED)
+@router.get("/daily_trend", dependencies=REPORTS_ALL)
 async def get_daily_trend(
     days: int = Query(30, ge=7, le=365, description="Number of past days to include"),
     db: Session = Depends(get_db),
@@ -46,7 +47,7 @@ async def get_daily_trend(
     return await service.get_daily_trend(days=days)
 
 
-@router.get("/monthly_trend", dependencies=ADMIN_PRIVILEGED)
+@router.get("/monthly_trend", dependencies=REPORTS_ALL)
 async def get_monthly_trend(db: Session = Depends(get_db)):
     """
     Admin: month-by-month orders and revenue for the last 12 months.
@@ -55,7 +56,7 @@ async def get_monthly_trend(db: Session = Depends(get_db)):
     return await service.get_monthly_trend()
 
 
-@router.get("/top_items", dependencies=ADMIN_PRIVILEGED)
+@router.get("/top_items", dependencies=REPORTS_ALL)
 async def get_top_items(
     item_type: Optional[str] = Query(None, description="Filter: 'test' | 'category' | 'package'"),
     limit:     int           = Query(10,  ge=1, le=50),
@@ -75,7 +76,7 @@ async def get_top_items(
     )
 
 
-@router.get("/collection_type_breakdown", dependencies=ADMIN_PRIVILEGED)
+@router.get("/collection_type_breakdown", dependencies=REPORTS_ALL)
 async def get_collection_type_breakdown(
     from_date: Optional[date] = Query(None),
     to_date:   Optional[date] = Query(None),
@@ -88,7 +89,7 @@ async def get_collection_type_breakdown(
     return await service.get_collection_type_breakdown(from_date=from_date, to_date=to_date)
 
 
-@router.get("/payment_method_breakdown", dependencies=ADMIN_PRIVILEGED)
+@router.get("/payment_method_breakdown", dependencies=REPORTS_ALL)
 async def get_payment_method_breakdown(
     from_date: Optional[date] = Query(None),
     to_date:   Optional[date] = Query(None),
@@ -101,7 +102,7 @@ async def get_payment_method_breakdown(
     return await service.get_payment_method_breakdown(from_date=from_date, to_date=to_date)
 
 
-@router.get("/status_distribution", dependencies=ADMIN_PRIVILEGED)
+@router.get("/status_distribution", dependencies=REPORTS_ALL)
 async def get_status_distribution(
     from_date: Optional[date] = Query(None),
     to_date:   Optional[date] = Query(None),
@@ -114,7 +115,7 @@ async def get_status_distribution(
     return await service.get_status_distribution(from_date=from_date, to_date=to_date)
 
 
-@router.get("/slot_popularity", dependencies=ADMIN_PRIVILEGED)
+@router.get("/slot_popularity", dependencies=REPORTS_ALL)
 async def get_slot_popularity(
     from_date: Optional[date] = Query(None),
     to_date:   Optional[date] = Query(None),
@@ -127,7 +128,7 @@ async def get_slot_popularity(
     return await service.get_slot_popularity(from_date=from_date, to_date=to_date)
 
 
-@router.get("/recent_orders", dependencies=ADMIN_PRIVILEGED)
+@router.get("/recent_orders", dependencies=REPORTS_ALL)
 async def get_recent_orders(
     limit: int = Query(10, ge=1, le=50),
     db: Session = Depends(get_db),
@@ -143,7 +144,7 @@ async def get_recent_orders(
 # USER ENDPOINTS  (patient sees only their own data)
 # ════════════════════════════════════════════════════════
 
-@router.get("/my_summary")
+@router.get("/my_summary", dependencies=REPORTS_OWN)
 async def get_my_order_summary(
     db: Session = Depends(get_db),
     current_user: UserAuth = Depends(get_current_active_user),
@@ -156,7 +157,7 @@ async def get_my_order_summary(
     return await service.get_my_order_summary(username=current_user.username)
 
 
-@router.get("/my_top_tests")
+@router.get("/my_top_tests", dependencies=REPORTS_OWN)
 async def get_my_top_tests(
     db: Session = Depends(get_db),
     current_user: UserAuth = Depends(get_current_active_user),

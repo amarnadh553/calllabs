@@ -6,7 +6,7 @@ from calllabs.utils import generic_output_formatter
 from calllabs.utils.messages.test_messages import TestMessages
 from calllabs.sql.config.queries import TEST_QUERIES
 from calllabs.exceptions import ConflictException
-from calllabs.auth.config import UserRoles
+from calllabs.auth.models import UserRoles
 from datetime import datetime
 
 

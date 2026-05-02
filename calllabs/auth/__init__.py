@@ -1,110 +1,184 @@
-from fastapi.security import OAuth2PasswordBearer
-from passlib.context import CryptContext
-from calllabs.auth.db_models import UserAuth
-from jose import JWTError, jwt
+"""
+calllabs/auth/__init__.py
+=========================
+Core auth functions: token creation, user lookup, FastAPI dependencies.
+
+When AUTH_ENABLED=false:
+  - get_current_user()        → returns mock superadmin, no token required
+  - get_current_active_user() → returns mock superadmin, no checks
+
+When AUTH_ENABLED=true:
+  - get_current_user()        → validates JWT, looks up user in DB
+  - get_current_active_user() → additionally checks is_disabled=False
+"""
+
+# Standard library
+import logging
 from datetime import datetime, timedelta, timezone
-# from calllabs.auth.data import refresh_tokens
 from typing import Annotated
+
+# Third-party libraries
 from fastapi import Depends, HTTPException, status
-from fastapi import Header
+from fastapi.security import OAuth2PasswordBearer
+from jose import JWTError, jwt
+from passlib.context import CryptContext
 from sqlalchemy.orm import Session
+
+# internal imports
+from calllabs.auth import config
+from calllabs.auth.db_models import UserAuth, Token
+from calllabs.auth.models import UserRoles
 from calllabs.models.schemas.auth import User
 from calllabs.utils.database import get_db
-from calllabs.auth.permissions import ROLE_RESPONSIBILITIES
-from calllabs.auth.config import UserRoles
+
+logger = logging.getLogger(__name__)
+
+# Cryptography and JWT setup
+pwd_context   = CryptContext(schemes=["bcrypt"], deprecated="auto")
+oauth2_scheme = OAuth2PasswordBearer(
+    tokenUrl="/api/v1/calllabs/authenticate/token",
+    auto_error=config.AUTH_ENABLED,   # ← only raises if auth is on
+)
+
+# Mock superadmin (returned when AUTH_ENABLED=false)
+_MOCK_SUPERADMIN = UserAuth(
+    username="dev_bypass",
+    email="dev@calllabs.local",
+    role=UserRoles.superadmin.value,
+    is_disabled=False,
+    hashed_password="",
+)
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/calllabs/authenticate/token")
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+#  PASSWORD HELPERS 
+def verify_password(plain: str, hashed: str) -> bool:
+    return pwd_context.verify(plain, hashed)
 
-SECRET_KEY = "hdhfh5jdnb7a9563b93f7099f6f0f4caa6cf63b88e8d3e7"
-ALGORITHM = "HS256"
+def hash_password(plain: str) -> str:
+    return pwd_context.hash(plain)
 
-def get_user(db, username: str):
-    if username in db:
-        user = db[username]
-        return UserAuth(**user)
+#  TOKEN CREATION
+def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
+    payload = data.copy()
+    payload["type"] = "access"
+    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=config.ACCESS_TOKEN_EXPIRE_MINUTES))
+    payload["exp"] = expire
+    return jwt.encode(payload, config.JWT_SECRET_KEY, algorithm=config.JWT_ALGORITHM)
 
+def create_refresh_token(data: dict) -> str:
+    payload = data.copy()
+    payload["type"] = "refresh"
+    expire = datetime.now(timezone.utc) + timedelta(days=config.REFRESH_TOKEN_EXPIRE_DAYS)
+    payload["exp"] = expire
+    return jwt.encode(payload, config.JWT_SECRET_KEY, algorithm=config.JWT_ALGORITHM)
+
+# Keep the old name for backwards compatibility
+def create_token(data: dict, expires_delta: timedelta | None = None) -> str:
+    return create_access_token(data, expires_delta)
+
+
+#  USER AUTHENTICATION  (username + password)
 def authenticate_user(db: Session, username: str, password: str):
+    """
+    Verify username + password. Returns the User ORM object or False.
+    Called by the /token endpoint.
+    """
     user = db.query(User).filter(User.username == username).first()
     if not user:
         return False
-    if not pwd_context.verify(password, user.hashed_password):
+    if not verify_password(password, user.hashed_password):
         return False
     if user.is_disabled:
         return False
     return user
 
-def create_token(data: dict, expires_delta: timedelta | None = None):
-    to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=15))
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+#  FASTAPI DEPENDENCIES
+if config.AUTH_ENABLED:
 
-async def get_token_from_header(authorization: str = Header(...)):
-    scheme, _, token = authorization.partition(" ")
-    if scheme.lower() != "bearer":
-        raise HTTPException(status_code=401, detail="Invalid authentication scheme")
-    return token
-
-async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: Session = Depends(get_db)):
-    credentials_exception = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Could not validate credentials",headers={"WWW-Authenticate": "Bearer"})
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
-        if username is None:
-            raise credentials_exception
-    except JWTError:
-        raise credentials_exception
-    user = db.query(User).filter(User.username == username).first()
-    if user is None:
-        raise credentials_exception
-    return user
-
-async def get_current_active_user(current_user: Annotated[UserAuth, Depends(get_current_user)]):
-    if current_user.is_disabled:
-        raise HTTPException(status_code=400, detail="Inactive user")
-    return current_user
-
-
-
-class RoleChecker:
-    def __init__(self, allowed_roles=None, required_permission=None):
-        self.allowed_roles = allowed_roles or []
-        self.required_permission = required_permission
-
-    def __call__(self, user: UserAuth = Depends(get_current_active_user)):
-        # 🚨 If user is superadmin, always allow
-        if user.role == UserRoles.superadmin.value:
-            return True
-
-        # 1️⃣ Check allowed roles
-        if self.allowed_roles and user.role not in self.allowed_roles:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail=f"Role '{user.role}' not authorized for this action."
+    async def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: Session = Depends(get_db),) -> UserAuth:
+        """
+        Validate JWT and return the authenticated UserAuth object.
+        Raises 401 on any token error.
+        """
+        credentials_exception = HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 
+                                              detail="Could not validate credentials. Please log in again.",
+                                              headers={"WWW-Authenticate": "Bearer"},
+                                              )
+        try:
+            payload = jwt.decode(
+                token,
+                config.JWT_SECRET_KEY,
+                algorithms=[config.JWT_ALGORITHM],
             )
-
-        # 2️⃣ Check specific permission if required
-        if self.required_permission:
-            role_perms = ROLE_RESPONSIBILITIES.get(user.role, {})
-            if not role_perms.get(self.required_permission, False):
+            username: str = payload.get("sub")
+            token_type: str = payload.get("type", "access")
+            if username is None:
+                raise credentials_exception
+            if token_type != "access":
                 raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail=f"Permission '{self.required_permission}' denied for role: {user.role}"
-                )
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Refresh token cannot be used as access token.",
+                    headers={"WWW-Authenticate": "Bearer"},)
+        except JWTError as exc:
+            logger.debug("[CallLabs Auth] JWT error: %s", exc)
+            raise credentials_exception
+        user = db.query(User).filter(User.username == username).first()
+        if user is None:
+            raise credentials_exception
+        return UserAuth.model_validate(user)
+    
+    async def get_current_active_user(
+        current_user: Annotated[UserAuth, Depends(get_current_user)],
+    ) -> UserAuth:
+        """Additional check: user must not be disabled."""
+        if current_user.is_disabled:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="This account has been disabled. Contact support.",
+            )
+        return current_user
 
-        return True
+else:
+    #  AUTH DISABLED - no token required anywhere
+    logger.warning(
+        "[CallLabs Auth] AUTH_ENABLED=false — "
+        "get_current_user() returns mock superadmin. "
+        "No JWT validation. NEVER use in production!"
+    )
 
-async def validate_refresh_token(token: str, db: Session) -> tuple[User, str]:
+    async def get_current_user(
+        token: str | None = Depends(oauth2_scheme),
+        db: Session = Depends(get_db),
+    ) -> UserAuth:
+        """Auth disabled — return mock superadmin without validating token."""
+        return _MOCK_SUPERADMIN
+
+    async def get_current_active_user(
+        current_user: UserAuth = Depends(get_current_user),
+    ) -> UserAuth:
+        """Auth disabled — pass through."""
+        return _MOCK_SUPERADMIN
+
+#  REFRESH TOKEN VALIDATOR
+async def validate_refresh_token(token: str, db: Session) -> tuple:
+    """
+    Validate a refresh token and return (User, token).
+    Used by the /refresh endpoint.
+    """
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            token,
+            config.JWT_SECRET_KEY,
+            algorithms=[config.JWT_ALGORITHM],
+        )
         username = payload.get("sub")
-        role = payload.get("role")
-        if not username or not role:
-            raise HTTPException(status_code=401, detail="Invalid token payload")
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Invalid token")
+        token_type = payload.get("type")
+        if not username:
+            raise HTTPException(status_code=401, detail="Invalid token payload: missing sub")
+        if token_type != "refresh":
+            raise HTTPException(status_code=401, detail="Not a refresh token")
+    except JWTError as exc:
+        raise HTTPException(status_code=401, detail=f"Invalid refresh token: {exc}")
     user = db.query(User).filter(User.username == username).first()
     if not user:
         raise HTTPException(status_code=401, detail="User not found")

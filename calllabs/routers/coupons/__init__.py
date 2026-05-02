@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from calllabs.auth import get_current_active_user
 from calllabs.auth.db_models import UserAuth
-from calllabs.auth.role_dependencies import ADMIN_PRIVILEGED, ADMIN_PATIENT_PRIVILEGED
+from calllabs.auth.dependencies import ADMIN_PRIVILEGED, ADMIN_PATIENT_PRIVILEGED
 from calllabs.models.schemas.coupons import (
     CouponCreate,
     CouponUpdate,
@@ -12,6 +12,16 @@ from calllabs.models.schemas.coupons import (
 )
 from calllabs.services.coupons import CouponService
 from calllabs.utils.database import get_db
+from calllabs.auth.dependencies import (COUPONS_CREATE,
+                                        COUPONS_ALL,
+                                        COUPONS_UPDATE,
+                                        COUPONS_DELETE,
+                                        COUPONS_TOGGLE,
+                                        COUPONS_BROWSE,
+                                        COUPONS_VALIDATE,
+                                        COUPONS_APPLY,
+                                        COUPONS_HISTORY,
+                                        )
 
 
 router = APIRouter(prefix="/coupons", tags=["Coupons"])
@@ -21,7 +31,7 @@ router = APIRouter(prefix="/coupons", tags=["Coupons"])
 # ADMIN ENDPOINTS
 # ════════════════════════════════════════════════════════
 
-@router.post("/create_coupon", dependencies=ADMIN_PRIVILEGED)
+@router.post("/create_coupon", dependencies=COUPONS_CREATE)
 async def create_coupon(
     request: CouponCreate,
     db: Session = Depends(get_db),
@@ -32,7 +42,7 @@ async def create_coupon(
     return await service.create_coupon(request, created_by=current_user.username)
 
 
-@router.get("/get_all_coupons", dependencies=ADMIN_PRIVILEGED)
+@router.get("/get_all_coupons", dependencies=COUPONS_ALL)
 async def get_all_coupons(
     page:  int = Query(1,  ge=1),
     limit: int = Query(10, ge=1),
@@ -43,7 +53,7 @@ async def get_all_coupons(
     return await service.get_all_coupons(page=page, limit=limit)
 
 
-@router.get("/coupon/{coupon_code}", dependencies=ADMIN_PRIVILEGED)
+@router.get("/coupon/{coupon_code}", dependencies=COUPONS_ALL)
 async def get_coupon_by_code(
     coupon_code: str,
     db: Session = Depends(get_db),
@@ -53,7 +63,7 @@ async def get_coupon_by_code(
     return await service.get_coupon_by_code(coupon_code)
 
 
-@router.put("/coupon/{coupon_code}", dependencies=ADMIN_PRIVILEGED)
+@router.put("/coupon/{coupon_code}", dependencies=COUPONS_UPDATE)
 async def update_coupon_by_code(
     coupon_code: str,
     request: CouponUpdate,
@@ -67,7 +77,7 @@ async def update_coupon_by_code(
     )
 
 
-@router.delete("/coupon/{coupon_code}", dependencies=ADMIN_PRIVILEGED)
+@router.delete("/coupon/{coupon_code}", dependencies=COUPONS_DELETE)
 async def delete_coupon_by_code(
     coupon_code: str,
     db: Session = Depends(get_db),
@@ -77,7 +87,7 @@ async def delete_coupon_by_code(
     return await service.delete_coupon_by_code(coupon_code)
 
 
-@router.patch("/coupon/{coupon_code}/toggle", dependencies=ADMIN_PRIVILEGED)
+@router.patch("/coupon/{coupon_code}/toggle", dependencies=COUPONS_TOGGLE)
 async def toggle_coupon_status(
     coupon_code: str,
     db: Session = Depends(get_db),
@@ -94,7 +104,7 @@ async def toggle_coupon_status(
 # USER ENDPOINTS
 # ════════════════════════════════════════════════════════
 
-@router.get("/get_active_coupons", dependencies=ADMIN_PATIENT_PRIVILEGED)
+@router.get("/get_active_coupons", dependencies=COUPONS_BROWSE)
 async def get_active_coupons(
     page:  int = Query(1,  ge=1),
     limit: int = Query(10, ge=1),
@@ -108,7 +118,7 @@ async def get_active_coupons(
     return await service.get_active_coupons(page=page, limit=limit)
 
 
-@router.post("/validate_coupon")
+@router.post("/validate_coupon", dependencies=COUPONS_VALIDATE)
 async def validate_coupon(
     request: CouponValidateRequest,
     db: Session = Depends(get_db),
@@ -123,7 +133,7 @@ async def validate_coupon(
     return await service.validate_coupon(request, username=current_user.username)
 
 
-@router.post("/apply_coupon")
+@router.post("/apply_coupon", dependencies=COUPONS_APPLY)
 async def apply_coupon(
     request: CouponApplyRequest,
     db: Session = Depends(get_db),
@@ -137,7 +147,7 @@ async def apply_coupon(
     return await service.apply_coupon(request, username=current_user.username)
 
 
-@router.get("/my_coupon_history")
+@router.get("/my_coupon_history", dependencies=COUPONS_HISTORY)
 async def get_my_coupon_history(
     db: Session = Depends(get_db),
     current_user: UserAuth = Depends(get_current_active_user),

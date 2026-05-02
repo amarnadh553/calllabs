@@ -58,3 +58,17 @@ def generic_output_formatter(*args,**kwargs):
 
 def generate_otp(length=6):
     return ''.join([str(random.randint(0, 9)) for _ in range(length)])
+
+def strtobool(value: str) -> int:
+    """Convert a string representation of truth to integer 1 (true) or 0 (false).
+    Returns 1 for True values: 'y', 'yes', 't', 'true', 'on', '1'.
+    Returns 0 for False values: 'n', 'no', 'f', 'false', 'off', '0'.
+    Otherwise raises ValueError.
+    """
+
+    val = value.lower()
+    if val in ("y", "yes", "t", "true", "on", "1"):
+        return 1
+    if val in ("n", "no", "f", "false", "off", "0"):
+        return 0
+    raise ValueError(f"invalid truth value: {value:s}")

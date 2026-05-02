@@ -24,3 +24,5 @@ Logs/*.log
 *.lock
 *.env
 calllabs-ui/
+tests/
+*pytest.ini

@@ -18,6 +18,7 @@ from calllabs.models.schemas.coupons import (
     CouponApplyRequest,
     CouponUsageResponse,
 )
+from calllabs.telemetry import trace_calls
 
 
 class CouponService:
@@ -32,6 +33,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_CREATE_COUPON,
         message=CouponMessages.COUPON_CREATED,
     )
+    @trace_calls(args=[2])
     async def create_coupon(self, request: CouponCreate, created_by: str = "admin"):
         # Check duplicate code
         exists = self.db.execute(
@@ -58,6 +60,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_FETCH_COUPONS,
         message=CouponMessages.ALL_COUPONS_FETCHED,
     )
+    @trace_calls(args=[1, 2])
     async def get_all_coupons(self, page: int = 1, limit: int = 10):
         offset = (page - 1) * limit
         total = self.db.execute(
@@ -76,6 +79,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_FETCH_COUPON,
         message=CouponMessages.COUPON_FETCHED,
     )
+    @trace_calls(args=[1])
     async def get_coupon_by_code(self, coupon_code: str):
         row = self.db.execute(
             text(COUPON_QUERIES["get_coupon_by_code"]),
@@ -91,6 +95,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_UPDATE_COUPON,
         message=CouponMessages.COUPON_UPDATED,
     )
+    @trace_calls(args=[1, 3])
     async def update_coupon_by_code(
         self, coupon_code: str, request: CouponUpdate, updated_by: str = "admin"
     ):
@@ -113,6 +118,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_DELETE_COUPON,
         message=CouponMessages.COUPON_DELETED,
     )
+    @trace_calls(args=[1])
     async def delete_coupon_by_code(self, coupon_code: str):
         row = self.db.execute(
             text(COUPON_QUERIES["delete_coupon_by_code"]),
@@ -129,6 +135,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_TOGGLE_COUPON,
         message=CouponMessages.COUPON_STATUS_TOGGLED,
     )
+    @trace_calls(args=[1, 2])
     async def toggle_coupon_status(self, coupon_code: str, updated_by: str = "admin"):
         row = self.db.execute(
             text(COUPON_QUERIES["toggle_coupon_status"]),
@@ -147,6 +154,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_VALIDATE_COUPON,
         message=CouponMessages.COUPON_VALID,
     )
+    @trace_calls(args=[2])
     async def validate_coupon(self, request: CouponValidateRequest, username: str):
         coupon_code = request.coupon_code.upper().strip()
 
@@ -205,6 +213,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_APPLY_COUPON,
         message=CouponMessages.COUPON_APPLIED,
     )
+    @trace_calls(args=[2])
     async def apply_coupon(self, request: CouponApplyRequest, username: str):
         """
         Called internally by OrderService after the order row is committed.
@@ -259,6 +268,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_FETCH_ACTIVE,
         message=CouponMessages.ACTIVE_COUPONS_FETCHED,
     )
+    @trace_calls(args=[1, 2])
     async def get_active_coupons(self, page: int = 1, limit: int = 10):
         offset = (page - 1) * limit
         total  = self.db.execute(
@@ -275,6 +285,7 @@ class CouponService:
         failed_message=CouponMessages.FAILED_FETCH_HISTORY,
         message=CouponMessages.COUPON_HISTORY_FETCHED,
     )
+    @trace_calls(args=[1])
     async def get_my_coupon_history(self, username: str):
         rows = self.db.execute(
             text(COUPON_QUERIES["get_my_coupon_history"]),
@@ -306,3 +317,4 @@ class CouponService:
         if max_discount is not None:
             discount = min(discount, max_discount)
         return discount
+    

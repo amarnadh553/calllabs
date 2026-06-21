@@ -9,12 +9,14 @@ from calllabs.exceptions import ConflictException, NotFoundException
 from calllabs.models.schemas.tests import TestResponse
 from calllabs.auth.models import UserRoles
 from datetime import datetime
+from calllabs.telemetry import trace_calls
 
 class CategoryService:
     def __init__(self, db: Session):
         self.db = db
 
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_CREATE_CATEGORY, message=CategoryMessages.CATEGORY_CREATED)
+    @trace_calls
     async def create_category(self, request: CategoriesCreate, current_user):
         exists = self.db.execute(text(CATEGORIES_QUERIES.get("check_existing")), {"category_code": request.category_code, "category_name": request.category_name}).fetchone()
         if exists:
@@ -31,6 +33,7 @@ class CategoryService:
         return dict(result._mapping)
 
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_FETCH_CATEGORIES, message=CategoryMessages.ALL_CATEGORIES_FETCHED)
+    @trace_calls(args=[1, 2])
     async def get_categories(self, page: int = 1, limit: int = 10):
         offset = (page - 1) * limit
         total = self.db.execute(text(CATEGORIES_QUERIES["count_categories"])).scalar()
@@ -52,6 +55,7 @@ class CategoryService:
         return CategoriesPaginatedResponse(total=total, page=page, limit=limit, data=categories)
 
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_FETCH_CATEGORY, message=CategoryMessages.CATEGORY_FETCHED)
+    @trace_calls(args=[1])
     async def get_category_by_category_code(self, category_code: str):
         result = self.db.execute(text(CATEGORIES_QUERIES.get("get_category_by_code")),{"category_code": category_code}).fetchone()
         if not result:
@@ -65,6 +69,7 @@ class CategoryService:
         return category
 
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_UPDATE_CATEGORY, message=CategoryMessages.CATEGORY_UPDATED)
+    @trace_calls(args=[1])
     async def update_category_by_category_code(self, category_code: str, request: CategoriesUpdate, current_user):
         username = current_user.username
         role = current_user.role
@@ -79,6 +84,7 @@ class CategoryService:
         return dict(result._mapping)
 
     @generic_output_formatter(failed_message=CategoryMessages.FAILED_DELETE_CATEGORY, message=CategoryMessages.CATEGORY_DELETED)
+    @trace_calls(args=[1])
     async def delete_category_by_category_code(self, category_code: str):
         result = self.db.execute(text(CATEGORIES_QUERIES["delete_category_by_code"]), {"category_code": category_code}).fetchone()
         if not result:

@@ -8,6 +8,7 @@ from calllabs.sql.config.queries import TEST_QUERIES
 from calllabs.exceptions import ConflictException
 from calllabs.auth.models import UserRoles
 from datetime import datetime
+from calllabs.telemetry import trace_calls
 
 
 
@@ -17,6 +18,7 @@ class TestService:
         self.db = db
 
     @generic_output_formatter(failed_message=TestMessages.FAILED_GET_TESTS, message=TestMessages.TEST_FETCHED)
+    @trace_calls(args=[1, 2])
     async def get_tests(self, page: int = 1, limit: int = 10):
         offset = (page - 1) * limit
         total = self.db.execute(text(TEST_QUERIES["count_tests"])).scalar()
@@ -26,6 +28,7 @@ class TestService:
         return PaginatedResponse[TestResponse](total=total, page=page, limit=limit, data=tests)
 
     @generic_output_formatter(failed_message=TestMessages.FAILED_CREATE_TEST,message=TestMessages.TEST_CREATED)
+    @trace_calls
     async def create_test(self, request: TestCreate, current_user):
         exists = self.db.execute(text(TEST_QUERIES.get("check_existing")), {"test_code": request.test_code, "test_name": request.test_name}).fetchone()
         if exists:
@@ -39,15 +42,17 @@ class TestService:
         result = self.db.execute(text(TEST_QUERIES["create_test"]), data).fetchone()
         self.db.commit()
         return dict(result._mapping)
-
+    
     @generic_output_formatter(failed_message=TestMessages.TEST_NOT_FOUND,message=TestMessages.TEST_FETCHED)
+    @trace_calls(args=[1])
     async def get_test_by_code(self, test_code: str):
         result = self.db.execute(text(TEST_QUERIES.get("get_test_by_code")),{"test_code": test_code}).fetchone()
         if not result:
             raise Exception(TestMessages.TEST_NOT_FOUND)
         return dict(result._mapping)
-
+    
     @generic_output_formatter(failed_message=TestMessages.FAILED_UPDATE_TEST,message=TestMessages.TEST_UPDATED)
+    @trace_calls(args=[1])
     async def update_test_by_code(self, test_code: str, request: TestUpdate, current_user):
         query = text(TEST_QUERIES.get("update_test_by_code"))
         username = current_user.username
@@ -61,6 +66,7 @@ class TestService:
         return dict(result._mapping)
 
     @generic_output_formatter(failed_message=TestMessages.FAILED_DELETE_TEST, message=TestMessages.TEST_DELETED)
+    @trace_calls(args=[1])
     async def delete_test_by_code(self, test_code: str):
         result = self.db.execute(text(TEST_QUERIES.get("delete_test_by_code")), {"test_code": test_code}).fetchone()
         if not result:

@@ -7,6 +7,7 @@ from calllabs.utils import generic_output_formatter
 from calllabs.sql.config.queries import PACKAGE_QUERIES
 from calllabs.utils.messages.packages_messages import PackageMessages
 from calllabs.models.schemas.packages import PackageCreate, PackagesPaginatedResponse
+from calllabs.telemetry import trace_block, trace_calls
 
 class PackageDataProcessor:
     def __init__(self, db):
@@ -110,7 +111,8 @@ class PackageService:
             test_name = [test.get("test_name") for test in ctg.get("child_tests", [])]
             simplified_pkg["child_categories"].append({"category_name": ctg.get("category_name"),"test_name": test_name, "len_of_tests": len(test_name)})
         return simplified_pkg
-
+    
+    @trace_calls
     @generic_output_formatter(failed_message=PackageMessages.FAILED_CREATE_PACKAGE, message=PackageMessages.PACKAGE_CREATED)
     async def create_package(self, request: PackageCreate, current_user):
         exists = self.db.execute(text(PACKAGE_QUERIES.get("check_existing")),{"package_code": request.package_code, "package_name": request.package_name}).fetchone()
@@ -128,10 +130,13 @@ class PackageService:
         return dict(result._mapping)
 
     @generic_output_formatter(failed_message=PackageMessages.FAILED_FETCH_PACKAGES, message=PackageMessages.ALL_PACKAGES_FETCHED)
+    @trace_calls(args=[1, 2])
     async def get_all_packages(self, page: int = 1, limit: int = 10):
         offset = (page - 1) * limit
-        total = self.db.execute(text(PACKAGE_QUERIES["count_packages"])).scalar()
-        rows = self.db.execute(text(PACKAGE_QUERIES["get_all_packages"]), {"limit": limit, "offset": offset}).fetchall()
+        with trace_block("db.count_packages", db_system="postgresql", db_table="metadata.packages"):
+            total = self.db.execute(text(PACKAGE_QUERIES["count_packages"])).scalar()
+        with trace_block("db.fetch_packages_page", page=str(page), limit=str(limit), db_table="metadata.packages"):
+            rows = self.db.execute(text(PACKAGE_QUERIES["get_all_packages"]), {"limit": limit, "offset": offset}).fetchall()
         packages = [dict(row._mapping) for row in rows]
 
         transformed_packages = []
@@ -140,7 +145,8 @@ class PackageService:
             transformed_packages.append(self._transform_package(pkg))
 
         return PackagesPaginatedResponse(total=total, page=page, limit=limit, data=transformed_packages)
-
+    
+    @trace_calls(args=[1], kwargs=["package_code"])    # captures package_code on span
     @generic_output_formatter(failed_message=PackageMessages.FAILED_FETCH_PACKAGE, message=PackageMessages.PACKAGE_FETCHED)
     async def get_package_by_code(self, package_code: str):
         query = text(PACKAGE_QUERIES["get_package_by_code"])
@@ -155,6 +161,7 @@ class PackageService:
         return transformed_pkg
 
     @generic_output_formatter(failed_message=PackageMessages.FAILED_UPDATE_PACKAGE, message=PackageMessages.PACKAGE_UPDATED)
+    @trace_calls(args=[1])
     async def update_package_by_package_code(self, package_code: str, update_data, current_user):
         # Convert Pydantic model to dict (ignore unset fields)
         if hasattr(update_data, "dict"):
@@ -190,6 +197,8 @@ class PackageService:
         package = dict(result._mapping)
         final_result = self.processor.enrich_package(package)
         return final_result
+    
+    @trace_calls(args=[1])
     @generic_output_formatter(failed_message=PackageMessages.FAILED_DELETE_PACKAGE, message=PackageMessages.PACKAGE_DELETED)
     async def delete_package_by_package_code(self, package_code: str):
         result = self.db.execute(text(PACKAGE_QUERIES["delete_package_by_code"]), {"package_code": package_code}).fetchone()

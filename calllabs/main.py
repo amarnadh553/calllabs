@@ -16,11 +16,14 @@ from calllabs.utils.logger import logger
 from calllabs.models.errors import ErrorResponse
 from calllabs.routers import authentication_router, tests_router, categories_router, packages_router, cart_router, orders_router, reports_and_dashboard_router, coupons_router
 from calllabs.config.constants import API_HOST,API_PORT,RELOAD
+from calllabs.telemetry import setup_telemetry                                    # ← add
+from calllabs.telemetry.traceback_middleware import ExceptionTracebackMiddleware  # ← add
 
 
 
 middlewares = []
 middlewares = [Middleware(RawContextMiddleware)]
+middlewares.append(Middleware(ExceptionTracebackMiddleware))  
 middlewares.append(
     Middleware(
         CORSMiddleware,
@@ -38,7 +41,7 @@ app = FastAPI(
             swagger_ui_parameters={"docExpansion": "none",
                                    "syntaxHighlight.theme": "obsidian"},
               )
-
+setup_telemetry(app)
 @app.exception_handler(exceptions.APIBaseException)
 def calllabs_api_exception_handler(
     request: Request, exception: exceptions.APIBaseException

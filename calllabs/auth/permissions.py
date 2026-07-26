@@ -84,52 +84,126 @@ class Perm:
 ROLE_PERMISSIONS: dict[str, set[str]] = {
 
     UserRoles.superadmin.value: {
-        Perm.MANAGE_ALL,        # wildcard — grants everything automatically
-        # Listed explicitly so tooling / introspection works
-        Perm.VIEW_TEST, Perm.CREATE_TEST, Perm.UPDATE_TEST, Perm.DELETE_TEST,
-        Perm.VIEW_CATEGORY, Perm.CREATE_CATEGORY, Perm.UPDATE_CATEGORY, Perm.DELETE_CATEGORY,
-        Perm.VIEW_PACKAGE, Perm.CREATE_PACKAGE, Perm.UPDATE_PACKAGE, Perm.DELETE_PACKAGE,
+        Perm.MANAGE_ALL,
+
+        # Tests
+        Perm.VIEW_TEST,
+        Perm.CREATE_TEST,
+        Perm.UPDATE_TEST,
+        Perm.DELETE_TEST,
+        
+        # Categories
+        Perm.VIEW_CATEGORY,
+        Perm.CREATE_CATEGORY,
+        Perm.UPDATE_CATEGORY,
+        Perm.DELETE_CATEGORY,
+
+        # Packages
+        Perm.VIEW_PACKAGE,
+        Perm.CREATE_PACKAGE,
+        Perm.UPDATE_PACKAGE,
+        Perm.DELETE_PACKAGE,
+
+        # Car
         Perm.MANAGE_OWN_CART,
-        Perm.CHECKOUT, Perm.VIEW_OWN_ORDERS, Perm.VIEW_ALL_ORDERS,
-        Perm.UPDATE_ORDER, Perm.CANCEL_OWN_ORDER, Perm.CANCEL_ANY_ORDER, Perm.UPDATE_PAYMENT,
-        Perm.VIEW_OWN_REPORTS, Perm.VIEW_ALL_REPORTS, Perm.UPLOAD_REPORT,
-        Perm.VIEW_ACTIVE_COUPONS, Perm.VALIDATE_COUPON, Perm.APPLY_COUPON,
-        Perm.VIEW_OWN_COUPON_HIST, Perm.CREATE_COUPON, Perm.UPDATE_COUPON,
-        Perm.DELETE_COUPON, Perm.VIEW_ALL_COUPONS, Perm.TOGGLE_COUPON,
-        Perm.VIEW_ALL_USERS, Perm.UPDATE_ANY_USER, Perm.DISABLE_USER,
+
+        # Orders
+        Perm.CHECKOUT,
+        Perm.VIEW_OWN_ORDERS,
+        Perm.VIEW_ALL_ORDERS,
+        Perm.UPDATE_ORDER,
+        Perm.CANCEL_OWN_ORDER,
+        Perm.CANCEL_ANY_ORDER,
+        Perm.UPDATE_PAYMENT,
+
+        # Reports
+        Perm.VIEW_OWN_REPORTS,
+        Perm.VIEW_ALL_REPORTS,
+        Perm.UPLOAD_REPORT,
+
+        # Coupons
+        Perm.VIEW_ACTIVE_COUPONS,
+        Perm.VALIDATE_COUPON,
+        Perm.APPLY_COUPON,
+        Perm.VIEW_OWN_COUPON_HIST,
+        Perm.VIEW_ALL_COUPONS,
+        Perm.CREATE_COUPON,
+        Perm.UPDATE_COUPON,
+        Perm.DELETE_COUPON,
+        Perm.TOGGLE_COUPON,
+
+        # Users
+        Perm.VIEW_ALL_USERS,
+        Perm.UPDATE_ANY_USER,
+        Perm.DISABLE_USER,
     },
 
     UserRoles.admin.value: {
         # Tests
-        Perm.VIEW_TEST, Perm.CREATE_TEST, Perm.UPDATE_TEST, Perm.DELETE_TEST,
+        Perm.VIEW_TEST,
+        Perm.CREATE_TEST,
+        Perm.UPDATE_TEST,
+        Perm.DELETE_TEST,
+
         # Categories
-        Perm.VIEW_CATEGORY, Perm.CREATE_CATEGORY, Perm.UPDATE_CATEGORY, Perm.DELETE_CATEGORY,
+        Perm.VIEW_CATEGORY,
+        Perm.CREATE_CATEGORY,
+        Perm.UPDATE_CATEGORY,
+        Perm.DELETE_CATEGORY,
+
         # Packages
-        Perm.VIEW_PACKAGE, Perm.CREATE_PACKAGE, Perm.UPDATE_PACKAGE, Perm.DELETE_PACKAGE,
-        # Orders (admin sees all, can update status, can cancel any)
-        Perm.VIEW_ALL_ORDERS, Perm.UPDATE_ORDER, Perm.CANCEL_ANY_ORDER, Perm.UPDATE_PAYMENT,
-        # Reports (all)
-        Perm.VIEW_ALL_REPORTS, Perm.UPLOAD_REPORT,
-        # Coupons (full admin control)
-        Perm.VIEW_ALL_COUPONS, Perm.CREATE_COUPON, Perm.UPDATE_COUPON,
-        Perm.DELETE_COUPON, Perm.TOGGLE_COUPON,
-        # Users (view only, no disable)
-        Perm.VIEW_ALL_USERS, Perm.UPDATE_ANY_USER,
+        Perm.VIEW_PACKAGE,
+        Perm.CREATE_PACKAGE,
+        Perm.UPDATE_PACKAGE,
+        Perm.DELETE_PACKAGE,
+
+        # Cart
+        # Required for booking tests on behalf of walk-in/customers
+        Perm.MANAGE_OWN_CART,
+
+        # Orders
+        Perm.VIEW_ALL_ORDERS,
+        Perm.UPDATE_ORDER,
+        Perm.CANCEL_ANY_ORDER,
+        Perm.UPDATE_PAYMENT,
+
+        # Reports
+        Perm.VIEW_ALL_REPORTS,
+        Perm.UPLOAD_REPORT,
+
+        # Coupons
+        Perm.VIEW_ALL_COUPONS,
+        Perm.CREATE_COUPON,
+        Perm.UPDATE_COUPON,
+        Perm.DELETE_COUPON,
+        Perm.TOGGLE_COUPON,
+
+        # Users
+        Perm.VIEW_ALL_USERS,
+        Perm.UPDATE_ANY_USER,
+
+        
     },
 
     UserRoles.patient.value: {
+
         # Browse catalogue
         Perm.VIEW_TEST,
         Perm.VIEW_CATEGORY,
         Perm.VIEW_PACKAGE,
-        # Cart & booking
+
+        # Cart
         Perm.MANAGE_OWN_CART,
+
+        # Orders
         Perm.CHECKOUT,
         Perm.VIEW_OWN_ORDERS,
         Perm.CANCEL_OWN_ORDER,
         Perm.UPDATE_PAYMENT,
-        # Personal reports
+
+        # Reports
         Perm.VIEW_OWN_REPORTS,
+        
         # Coupons
         Perm.VIEW_ACTIVE_COUPONS,
         Perm.VALIDATE_COUPON,

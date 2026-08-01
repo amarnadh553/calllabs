@@ -6,3 +6,4 @@ from calllabs.routers.cart import router as cart_router
 from calllabs.routers.orders import router as orders_router
 from calllabs.routers.reports_and_dashboard import router as reports_and_dashboard_router
 from calllabs.routers.coupons import router as coupons_router
+from calllabs.routers.user_management import router as user_management_router

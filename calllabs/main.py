@@ -14,7 +14,7 @@ from starlette_context.middleware import RawContextMiddleware
 
 from calllabs.utils.logger import logger
 from calllabs.models.errors import ErrorResponse
-from calllabs.routers import authentication_router, tests_router, categories_router, packages_router, cart_router, orders_router, reports_and_dashboard_router, coupons_router
+from calllabs.routers import authentication_router, tests_router, categories_router, packages_router, cart_router, orders_router, reports_and_dashboard_router, coupons_router, user_management_router
 from calllabs.config.constants import API_HOST,API_PORT,RELOAD
 from calllabs.telemetry import setup_telemetry                                    # ← add
 from calllabs.telemetry.traceback_middleware import ExceptionTracebackMiddleware  # ← add
@@ -79,6 +79,7 @@ async def heartbeat():
     )
 
 app.include_router(authentication_router,prefix=API_CONFIG.get('prefix'))
+app.include_router(user_management_router,prefix=API_CONFIG.get('prefix'))
 app.include_router(tests_router,prefix=API_CONFIG.get('prefix'))
 app.include_router(categories_router,prefix=API_CONFIG.get('prefix'))
 app.include_router(packages_router,prefix=API_CONFIG.get('prefix'))

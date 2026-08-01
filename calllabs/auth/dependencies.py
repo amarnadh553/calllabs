@@ -106,74 +106,21 @@ _STAFF = [_SA, _ADM]             # admin and above only
 #  TESTS
 # ══════════════════════════════════════════════════════════════════════════════
 
-TESTS_READ = [
-    Depends(RoleChecker(
-        allowed_roles=_ALL,
-        require_permissions=[Perm.VIEW_TEST],
-    ))
-]
-
-TESTS_WRITE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.CREATE_TEST, Perm.UPDATE_TEST],
-        match="ANY",
-    ))
-]
-
-TESTS_CREATE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.CREATE_TEST],
-    ))
-]
-
-TESTS_UPDATE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.UPDATE_TEST],
-    ))
-]
-
-TESTS_DELETE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.DELETE_TEST],
-    ))
-]
+TESTS_READ   = [Depends(RoleChecker(allowed_roles=_ALL,   require_permissions=[Perm.VIEW_TEST]))]
+TESTS_WRITE  = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.CREATE_TEST, Perm.UPDATE_TEST], match="ANY"))]
+TESTS_CREATE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.CREATE_TEST]))]
+TESTS_UPDATE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.UPDATE_TEST]))]
+TESTS_DELETE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.DELETE_TEST]))]
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  CATEGORIES
 # ══════════════════════════════════════════════════════════════════════════════
 
-CATEGORIES_READ = [
-    Depends(RoleChecker(
-        allowed_roles=_ALL,
-        require_permissions=[Perm.VIEW_CATEGORY],
-    ))
-]
-
-CATEGORIES_CREATE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.CREATE_CATEGORY],
-    ))
-]
-
-CATEGORIES_UPDATE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.UPDATE_CATEGORY],
-    ))
-]
-
-CATEGORIES_DELETE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.DELETE_CATEGORY],
-    ))
-]
+CATEGORIES_READ   = [Depends(RoleChecker(allowed_roles=_ALL,   require_permissions=[Perm.VIEW_CATEGORY]))]
+CATEGORIES_CREATE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.CREATE_CATEGORY]))]
+CATEGORIES_UPDATE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.UPDATE_CATEGORY]))]
+CATEGORIES_DELETE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.DELETE_CATEGORY]))]
 
 # Backwards compat alias
 CATEGORIES_WRITE = CATEGORIES_CREATE
@@ -183,33 +130,10 @@ CATEGORIES_WRITE = CATEGORIES_CREATE
 #  PACKAGES
 # ══════════════════════════════════════════════════════════════════════════════
 
-PACKAGES_READ = [
-    Depends(RoleChecker(
-        allowed_roles=_ALL,
-        require_permissions=[Perm.VIEW_PACKAGE],
-    ))
-]
-
-PACKAGES_CREATE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.CREATE_PACKAGE],
-    ))
-]
-
-PACKAGES_UPDATE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.UPDATE_PACKAGE],
-    ))
-]
-
-PACKAGES_DELETE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.DELETE_PACKAGE],
-    ))
-]
+PACKAGES_READ   = [Depends(RoleChecker(allowed_roles=_ALL,   require_permissions=[Perm.VIEW_PACKAGE]))]
+PACKAGES_CREATE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.CREATE_PACKAGE]))]
+PACKAGES_UPDATE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.UPDATE_PACKAGE]))]
+PACKAGES_DELETE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.DELETE_PACKAGE]))]
 
 PACKAGES_WRITE = PACKAGES_CREATE
 
@@ -218,12 +142,7 @@ PACKAGES_WRITE = PACKAGES_CREATE
 #  CART  (patient-owned operations)
 # ══════════════════════════════════════════════════════════════════════════════
 
-CART_OWN = [
-    Depends(RoleChecker(
-        allowed_roles=_ALL,
-        require_permissions=[Perm.MANAGE_OWN_CART],
-    ))
-]
+CART_OWN = [Depends(RoleChecker(allowed_roles=_ALL, require_permissions=[Perm.MANAGE_OWN_CART]))]
 
 # Backwards compat
 CART_MANAGE = CART_OWN
@@ -233,26 +152,9 @@ CART_MANAGE = CART_OWN
 #  ORDERS
 # ══════════════════════════════════════════════════════════════════════════════
 
-ORDERS_CHECKOUT = [
-    Depends(RoleChecker(
-        allowed_roles=_ALL,
-        require_permissions=[Perm.CHECKOUT],
-    ))
-]
-
-ORDERS_OWN = [
-    Depends(RoleChecker(
-        allowed_roles=_ALL,
-        require_permissions=[Perm.VIEW_OWN_ORDERS],
-    ))
-]
-
-ORDERS_CANCEL_OWN = [
-    Depends(RoleChecker(
-        allowed_roles=_ALL,
-        require_permissions=[Perm.CANCEL_OWN_ORDER],
-    ))
-]
+ORDERS_CHECKOUT = [Depends(RoleChecker(allowed_roles=_ALL, require_permissions=[Perm.CHECKOUT]))]
+ORDERS_OWN = [Depends(RoleChecker(allowed_roles=_ALL, require_permissions=[Perm.VIEW_OWN_ORDERS]))]
+ORDERS_CANCEL_OWN = [Depends(RoleChecker(allowed_roles=_ALL, require_permissions=[Perm.CANCEL_OWN_ORDER]))]
 
 ORDERS_PAYMENT = [
     Depends(RoleChecker(
@@ -383,35 +285,22 @@ COUPONS_HISTORY = [
 #  USERS / ADMIN MANAGEMENT
 # ══════════════════════════════════════════════════════════════════════════════
 
-USERS_READ = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.VIEW_ALL_USERS],
-    ))
-]
+USERS_PROFILE_READ   = [Depends(RoleChecker(allowed_roles=_ALL, require_permissions=[Perm.VIEW_OWN_PROFILE]))]
+USERS_PROFILE_UPDATE = [Depends(RoleChecker(allowed_roles=_ALL, require_permissions=[Perm.UPDATE_OWN_PROFILE]))]
+USERS_PROFILE_DELETE = [Depends(RoleChecker(allowed_roles=_ALL, require_permissions=[Perm.DELETE_OWN_PROFILE]))]
+SUPERADMIN_ONLY      = [Depends(RoleChecker(allowed_roles=[_SA], deny_message="This action is restricted to superadmins only."))]
 
-USERS_MANAGE = [
-    Depends(RoleChecker(
-        allowed_roles=_STAFF,
-        require_permissions=[Perm.UPDATE_ANY_USER],
-    ))
-]
 
-USERS_DISABLE = [
-    Depends(RoleChecker(
-        allowed_roles=[_SA],
-        require_permissions=[Perm.DISABLE_USER],
-        deny_message="Only superadmin can disable users.",
-    ))
-]
+# ═══════════════════════════════════════════════════════════════════════
+# USERS - Admin
+# ═══════════════════════════════════════════════════════════════════════
 
-SUPERADMIN_ONLY = [
-    Depends(RoleChecker(
-        allowed_roles=[_SA],
-        deny_message="This action is restricted to superadmins only.",
-    ))
-]
-
+USERS_READ = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.VIEW_ALL_USERS]))]
+USERS_CREATE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.CREATE_USER]))]
+USERS_UPDATE = [Depends(RoleChecker(allowed_roles=_STAFF, require_permissions=[Perm.UPDATE_ANY_USER]))]
+USERS_DISABLE = [Depends(RoleChecker(allowed_roles=[_SA], require_permissions=[Perm.DISABLE_USER]))]
+USERS_ENABLE = [Depends(RoleChecker(allowed_roles=[_SA], require_permissions=[Perm.ENABLE_USER]))]
+USERS_DELETE = [Depends(RoleChecker(allowed_roles=[_SA], require_permissions=[Perm.DELETE_USER]))]
 
 # ══════════════════════════════════════════════════════════════════════════════
 #  LEGACY ALIASES  (keep old imports from breaking)

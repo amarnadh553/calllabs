@@ -26,6 +26,8 @@ def generic_output_formatter(*args,**kwargs):
             count = kwargs.get("count",False)
             try:
                 result = await func(*p_args, **p_kwargs)
+                if result is None:
+                    raise Exception(kwargs.get("failed_message", "Operation failed."))
                 if count:
                     result = {"data":result[0],"total_count":result[1]}
 

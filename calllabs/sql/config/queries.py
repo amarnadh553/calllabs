@@ -1031,3 +1031,208 @@ COUPON_QUERIES = {
     ORDER BY cu.used_at DESC;
     """,
 }
+
+
+USER_QUERIES = {
+
+    "get_my_profile": """
+        SELECT
+            uid,
+            username,
+            first_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            is_disabled,
+            created_at,
+            updated_at
+        FROM metadata.users
+        WHERE username = :username;
+    """,
+
+    "update_my_profile": """
+        UPDATE metadata.users
+        SET
+            first_name = COALESCE(:first_name, first_name),
+            last_name = COALESCE(:last_name, last_name),
+            phone_number = COALESCE(:phone_number, phone_number),
+            updated_at = CURRENT_TIMESTAMP
+        WHERE username = :username
+        RETURNING
+            uid,
+            username,
+            first_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            is_disabled
+    """,
+
+    "delete_my_profile": """
+        UPDATE metadata.users
+        SET
+            is_disabled = TRUE,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE username = :username
+        RETURNING
+            uid,
+            username,
+            email,
+            is_disabled;
+    """,
+
+    "get_all_users": """
+            SELECT
+                uid,
+                username,
+                first_name,
+                last_name,
+                email,
+                phone_number,
+                role,
+                is_disabled
+            FROM metadata.users
+            WHERE
+            (
+                :search IS NULL
+                OR username ILIKE :search
+                OR first_name ILIKE :search
+                OR last_name ILIKE :search
+                OR email ILIKE :search
+            )
+            ORDER BY created_at DESC
+            LIMIT :limit
+            OFFSET :offset;
+        """,
+
+    "count_users": """
+    SELECT COUNT(*)
+    FROM metadata.users
+    WHERE
+    (
+        :search IS NULL
+        OR username ILIKE :search
+        OR first_name ILIKE :search
+        OR last_name ILIKE :search
+        OR email ILIKE :search
+    );
+    """,
+
+    "get_user_by_username": """
+        SELECT
+            uid,
+            username,
+            first_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            is_disabled
+        FROM metadata.users
+        WHERE username = :username;
+    """,
+
+    "disable_user": """
+        UPDATE metadata.users
+        SET
+            is_disabled = TRUE,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE username = :username
+        RETURNING
+            uid,
+            username,
+            first_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            is_disabled;
+        """,
+
+    "enable_user": """
+            UPDATE metadata.users
+            SET
+                is_disabled = FALSE,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE username = :username
+            RETURNING
+                uid,
+                username,
+                first_name,
+                last_name,
+                email,
+                phone_number,
+                role,
+                is_disabled;
+            """,
+
+    "delete_user": """
+        DELETE FROM metadata.users
+        WHERE username = :username
+        RETURNING
+            uid,
+            username
+        """,
+
+    "get_users_by_role": """
+        SELECT
+            role,
+            COUNT(*) AS total_users,
+            COUNT(*) FILTER (WHERE is_disabled = FALSE) AS active_users,
+            COUNT(*) FILTER (WHERE is_disabled = TRUE) AS disabled_users,
+            ARRAY_AGG(username ORDER BY username) AS members
+        FROM metadata.users
+        GROUP BY role
+        ORDER BY role;
+        """,
+
+    "check_existing_user": """
+        SELECT
+            username,
+            email,
+            phone_number
+        FROM metadata.users
+        WHERE username = :username
+        OR email = :email
+        OR phone_number = :phone_number;
+    """,
+
+    "create_user": """
+        INSERT INTO metadata.users (
+            username,
+            first_name,
+            last_name,
+            email,
+            phone_number,
+            hashed_password,
+            role,
+            is_disabled,
+            created_at,
+            updated_at
+        )
+        VALUES (
+            :username,
+            :first_name,
+            :last_name,
+            :email,
+            :phone_number,
+            :hashed_password,
+            :role,
+            FALSE,
+            CURRENT_TIMESTAMP,
+            CURRENT_TIMESTAMP
+        )
+        RETURNING
+            uid,
+            username,
+            first_name,
+            last_name,
+            email,
+            phone_number,
+            role,
+            is_disabled;
+        """,
+
+}

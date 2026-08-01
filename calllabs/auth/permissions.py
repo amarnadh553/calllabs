@@ -22,6 +22,23 @@ from calllabs.auth.models import UserRoles
 
 class Perm:
 
+    # ── User Management ─────────────────────────────────────────────────────────────────
+    VIEW_OWN_PROFILE = "can_view_own_profile"
+    UPDATE_OWN_PROFILE = "can_update_own_profile"
+    DELETE_OWN_PROFILE = "can_delete_own_profile"
+
+    CREATE_USER = "can_create_user"
+    VIEW_ALL_USERS = "can_view_all_users"
+    UPDATE_ANY_USER = "can_update_any_user"
+    DISABLE_USER = "can_disable_user"
+    ENABLE_USER = "can_enable_user"
+    DELETE_USER = "can_delete_user"
+
+    VIEW_ALL_USERS = "can_view_all_users"
+
+    DISABLE_USER = "can_disable_user"
+    
+
     # ── Tests ─────────────────────────────────────────────────────────────────
     VIEW_TEST    = "can_view_test"
     CREATE_TEST  = "can_create_test"
@@ -69,9 +86,9 @@ class Perm:
     TOGGLE_COUPON        = "can_toggle_coupon"
 
     # ── Users (admin tools) ───────────────────────────────────────────────────
-    VIEW_ALL_USERS  = "can_view_all_users"
-    UPDATE_ANY_USER = "can_update_any_user"
-    DISABLE_USER    = "can_disable_user"
+    # VIEW_ALL_USERS  = "can_view_all_users"
+    # UPDATE_ANY_USER = "can_update_any_user"
+    # DISABLE_USER    = "can_disable_user"
 
     # ── System wildcard ───────────────────────────────────────────────────────
     MANAGE_ALL = "can_manage_all"   # superadmin only — bypasses all checks
@@ -136,6 +153,12 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         Perm.VIEW_ALL_USERS,
         Perm.UPDATE_ANY_USER,
         Perm.DISABLE_USER,
+
+        # Profile
+        Perm.VIEW_OWN_PROFILE,
+        Perm.UPDATE_OWN_PROFILE,
+        Perm.DELETE_OWN_PROFILE,
+
     },
 
     UserRoles.admin.value: {
@@ -166,6 +189,9 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         Perm.UPDATE_ORDER,
         Perm.CANCEL_ANY_ORDER,
         Perm.UPDATE_PAYMENT,
+        Perm.CHECKOUT,
+        Perm.VIEW_OWN_ORDERS,
+        Perm.CANCEL_OWN_ORDER,
 
         # Reports
         Perm.VIEW_ALL_REPORTS,
@@ -181,6 +207,12 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         # Users
         Perm.VIEW_ALL_USERS,
         Perm.UPDATE_ANY_USER,
+        Perm.DISABLE_USER,
+
+        # Profile
+        Perm.VIEW_OWN_PROFILE,
+        Perm.UPDATE_OWN_PROFILE,
+        Perm.DELETE_OWN_PROFILE,
 
         
     },
@@ -209,6 +241,11 @@ ROLE_PERMISSIONS: dict[str, set[str]] = {
         Perm.VALIDATE_COUPON,
         Perm.APPLY_COUPON,
         Perm.VIEW_OWN_COUPON_HIST,
+
+        # Profile
+        Perm.VIEW_OWN_PROFILE,
+        Perm.UPDATE_OWN_PROFILE,
+        Perm.DELETE_OWN_PROFILE,
     },
 }
 

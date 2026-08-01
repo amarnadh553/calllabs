@@ -47,7 +47,7 @@ def calllabs_api_exception_handler(
     request: Request, exception: exceptions.APIBaseException
 ):
     """Returns an HTTP error code associated to given exception."""
-    logger.error("Error response %s: %s", exception.status_code, exception.msg)
+    # logger.error("Error response %s: %s", exception.status_code, exception.msg)
     return JSONResponse(
         status_code=exception.status_code,
         content=jsonable_encoder(ErrorResponse(request, exception)),

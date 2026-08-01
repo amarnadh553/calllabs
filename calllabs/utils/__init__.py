@@ -33,11 +33,11 @@ def generic_output_formatter(*args,**kwargs):
 
                 status,error = "success",None
                 message = kwargs.get("message",None)
-                logger.info(message)
+                # logger.info(message)
             except Exception as e:
                 result = None
                 status,error = "failed",str(e)
-                logger.error(error)
+                # logger.error(error)
                 message = kwargs.get("failed_message",None)
 
             final_result = {"result":result,"status":status,"message":message,"error":error}

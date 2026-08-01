@@ -4,7 +4,8 @@ from dotenv import load_dotenv
 from datetime import timedelta
 import os
 
-load_dotenv(os.getcwd()+os.sep+"calllabs"+os.sep+".env",override=False)
+# load_dotenv(os.getcwd()+os.sep+"calllabs"+os.sep+".env",override=False)
+load_dotenv()
 
 # Strings that evaluate to False when converted to uppercase
 UPPERCASE_FALSE_STRINGS = ("", "FALSE", "0", "OFF", "NO")

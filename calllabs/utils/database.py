@@ -9,7 +9,8 @@ warnings.filterwarnings("ignore", category=FutureWarning)
 
 from calllabs.config.constants import DB_SETTINGS
 
-load_dotenv(os.getcwd()+os.sep+"calllabs"+os.sep+".env",override=False)
+# load_dotenv(os.getcwd()+os.sep+"calllabs"+os.sep+".env",override=False)
+load_dotenv()
 
 def create_database_uri(DB_SETTINGS,current_user=False):
     database = DB_SETTINGS.get("database")
@@ -25,8 +26,7 @@ def create_database_uri(DB_SETTINGS,current_user=False):
     else:
         return database_uri
     
-DATABASE_URI = os.getenv("DATABASE_URI")
-DATABASE_URI = create_database_uri(DB_SETTINGS) if DATABASE_URI is None else DATABASE_URI
+DATABASE_URI = os.getenv("DATABASE_URI") or create_database_uri(DB_SETTINGS)
 print("connecting to : ",DATABASE_URI)
 
 engine = create_engine(DATABASE_URI,
